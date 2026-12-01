@@ -113,3 +113,6 @@ Ask every vendor to quote these separately. A low licence price with open-ended 
 ## What to do next
 
 If you are deciding between these options, the fastest step is a process walkthrough: an hour spent mapping how an order moves through your business usually makes the right path clear. We do this on a free call or, for businesses in Delhi NCR, at your office or factory, and we will tell you if staying on Tally with one added tool is enough.
+
+
+For a practical rollout and migration checklist, see [how to prepare for a CRM or ERP project](/blog/how-to-prepare-for-a-crm-or-erp-project/).

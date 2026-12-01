@@ -108,3 +108,6 @@ There is a third option many businesses overlook: keep an off-the-shelf CRM as t
 Before choosing any CRM, write down your sales process step by step: where leads come from, who touches them, what information you need at each stage and which reports leadership wants each week. That one document will make any CRM project faster and cheaper, whether you buy or build.
 
 If you'd like a second opinion, we're happy to review your process and recommend the simplest option that works, even if that's an off-the-shelf tool.
+
+
+Before choosing a solution, use our [CRM and ERP preparation checklist](/blog/how-to-prepare-for-a-crm-or-erp-project/) to map workflows, data and integrations.

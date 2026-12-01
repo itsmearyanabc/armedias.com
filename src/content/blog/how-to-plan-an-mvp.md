@@ -108,3 +108,6 @@ Then put the product in front of a small group of real users. Watch a few of the
 ## What to do next
 
 Write your one-sentence problem statement, map the core journey and sort your features into the three lists. Those three pages are enough for any developer to give you a realistic scope and timeline. If you would like a second opinion on what to cut, we are happy to go through your lists on a free call.
+
+
+Planning to hire a development partner? Use our [app development company checklist](/blog/how-to-choose-an-app-development-company/) to compare proposals and ownership terms.
