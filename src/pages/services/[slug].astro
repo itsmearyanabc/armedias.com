@@ -281,6 +281,15 @@ const schema = [
     </section>
   )}
 
+  {s.slug === 'mobile-app-development' && (
+    <section class="container-x pb-16"><h2 class="text-2xl font-bold">App development by location</h2><ul class="mt-5 flex flex-wrap gap-3">{[
+      { name: 'Delhi', href: '/locations/delhi/mobile-app-development-company/' },
+      { name: 'Dubai', href: '/locations/uae/dubai/mobile-app-development-company/' },
+      { name: 'Bangalore', href: '/locations/india/bangalore/mobile-app-development/' },
+      { name: 'Mumbai', href: '/locations/india/mumbai/mobile-app-development/' },
+    ].map((place) => <li><a class="inline-block rounded-full border border-navy/10 px-4 py-2 font-semibold text-olive hover:border-olive" href={place.href}>{place.name} →</a></li>)}</ul></section>
+  )}
+
   <!-- RELATED -->
   <section class="bg-mist/60 py-20">
     <div class="container-x">

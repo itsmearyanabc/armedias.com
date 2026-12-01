@@ -131,6 +131,10 @@ const schema = [
     </section>
   )}
 
+  {['bangalore', 'mumbai'].includes(c.slug) && (
+    <section class="container-x pb-16"><div class="rounded-3xl bg-mist p-8"><h2 class="text-2xl font-bold">Planning a mobile app in {c.name}?</h2><p class="mt-3 text-slate">Explore our app-development approach for businesses in {c.name}, from scoping to launch.</p><a class="mt-4 inline-block font-semibold text-olive underline" href={`/locations/india/${c.slug}/mobile-app-development/`}>Explore mobile app development →</a></div></section>
+  )}
+
   <!-- ALL SERVICES -->
   <section class="bg-mist/60 py-20">
     <div class="container-x">

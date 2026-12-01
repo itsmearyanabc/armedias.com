@@ -102,6 +102,8 @@ export const delhiServices: DelhiService[] = [
       { q: 'Do you build for both Android and iOS?', a: 'Yes. Most clients choose one cross-platform app for both stores, which keeps the cost and maintenance lower.' },
       { q: 'Can we test the app before launch?', a: 'Yes. We share test builds you can install on your own phone, and we review them together in project update meetings.' },
       { q: 'Do you publish the app on the Play Store and App Store?', a: 'Yes. We prepare the store listings and handle submission and review. The apps are published under your own developer accounts.' },
+      { q: 'Can you improve an existing app?', a: 'Yes. We can review an existing application and discuss improvements after examining the code, current access and your requirements.' },
+      { q: 'Who owns the app and source code?', a: 'Our normal approach includes handing over the source code and relevant account access. Ownership and deliverables are documented in the agreed scope.' },
       { q: 'Do you build apps for businesses across Delhi NCR?', a: 'Yes. We build Android and iOS apps for businesses and startups in Delhi, Gurugram, Noida, Faridabad and Ghaziabad, and you can meet us at our Kirti Nagar office.' },
     ],
     guide: {

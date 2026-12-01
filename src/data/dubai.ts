@@ -445,7 +445,7 @@ export const dubaiServices: DubaiService[] = [
         h: 'How much does it cost to build an app in Dubai?',
         p: [
           'The price is set by how many screens and user types the app has, what it connects to, and whether it needs an admin panel and a backend of its own. A booking app for one clinic and a two-sided marketplace are priced in different leagues, even though both are "an app".',
-          'Published Dubai guides do not agree with each other, and the gap is wide: one puts a basic app from about AED 25,000, another starts simple apps at AED 73,000. That is why we ask for your budget first and scope the first version to fit it, rather than quote from a feature wish list.',
+          'Published Dubai guides vary widely. We ask about your goals and budget first, then scope a first version around your needs.',
         ],
       },
       {
@@ -523,10 +523,12 @@ export const dubaiServices: DubaiService[] = [
           'That matters later: if you ever change developers, the app, its reviews and its users stay with you, and the new team picks up the code without starting over.',
         ],
       },
+      { h: 'How do we work with a Dubai client remotely?', p: ['AR Medias works from New Delhi and meets Dubai clients online. We discuss the app scope and milestones before work starts, share progress for review and agree handover and support in the project scope.'] },
+      { h: 'What should an app development proposal include?', p: ['A useful proposal identifies the users, the first release, the platforms, the backend, integrations, testing, store submission and handover responsibilities. Agree what happens when the scope changes and what support is available after launch.'] },
     ],
     projects: ['gps-territory-running-game', 'attendance-payroll-saas'],
     prices: {
-      intro: 'Two published Dubai guides, and how far apart they are. Your own scope sets the real price.',
+      intro: 'Published Dubai guides do not agree with each other, and the gap is wide: one puts a basic app from about AED 25,000, another starts simple apps at AED 73,000. Your own scope sets the real price.',
       rows: [
         { label: 'Basic app (Apptunix)', range: 'AED 25,000 – 40,000+' },
         { label: 'Medium app (Apptunix)', range: 'AED 40,000 – 80,000+' },
@@ -773,6 +775,8 @@ export const dubaiServices: DubaiService[] = [
           'Tell us your budget and the problem that costs you most today; we will scope a first phase that fixes it, with a fixed price.',
         ],
       },
+      { h: 'How should we plan a CRM project?', p: ['Start with the path from first enquiry to follow-up and identify who handles each step. Agree the first release, the data to migrate and any integrations after checking the available access and APIs.'] },
+      { h: 'What should we check before integrating a CRM?', p: ['List the tools that need to exchange information and the data that should move between them. Confirm API access, permissions, provider charges and who is responsible for maintaining each connection before it is included in the scope.'] },
     ],
     projects: ['ivr-broadcast-order-portal', 'ai-whatsapp-instagram-automation'],
     prices: {
@@ -852,6 +856,8 @@ export const dubaiServices: DubaiService[] = [
           'We price ERP per phase, so you commit to the first useful part, see it working, and decide on the next. Tell us your budget and we will show what the first phase can cover.',
         ],
       },
+      { h: 'How should we plan an ERP rollout?', p: ['Map the workflow and agree which modules should come first. Check existing data, required integrations and the people responsible for testing and training before setting a rollout schedule.'] },
+      { h: 'How can a business prepare ERP data for migration?', p: ['List the records that need to move, such as products, customers, suppliers and opening balances. Clean duplicates, agree who verifies the imported data and test a sample before planning the full migration.'] },
     ],
     projects: ['attendance-payroll-saas', 'digital-product-passport-blockchain'],
     proofNotes: [
