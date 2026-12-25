@@ -9,7 +9,8 @@ Pages, images and files are served straight from Cloudflare's network. One Worke
 | www to non-www redirect | Worker `armedias-www` (`www/`) |
 | Visitor stats, settings, login lockouts, lead queue | D1 database `armedias` (tables in `d1/`) |
 | Leads and job applications | Supabase (`supabase/migrations`) |
-| Form emails | Cloudflare Email Sending, to `CONTACT_TO` |
+| Copy of all leads and applications | The admin's Google Sheet: Admin > Settings > Google Sheets |
+| Form emails (off until `CONTACT_TO` is set) | Cloudflare Email Sending, to `CONTACT_TO` |
 | Mailbox info@armedias.com | Hostinger Mail. **Keep this service**, and never change its MX, SPF or DKIM records |
 
 ## Every deploy

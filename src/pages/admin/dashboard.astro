@@ -11,6 +11,8 @@ import {
 } from '../../server/leads';
 import { getConfig as googleFormsConfig, LEAD_FIELDS, syncHistory } from '../../server/google-forms';
 import { googleFormsScript } from '../../server/google-forms-script';
+import { getSheetsConfig, sheetsLastSync } from '../../server/google-sheets';
+import { googleSheetsScript } from '../../server/google-sheets-script';
 import { eventsByPrefix, eventTotal, getSocials, getWhatsApp, socialNetworks, whatsAppUrl } from '../../server/settings';
 
 export const prerender = false;
@@ -95,6 +97,9 @@ const gforms = await googleFormsConfig();
 const gformsLog = await syncHistory();
 const gformsEndpoint = `${Astro.url.origin}/api/integrations/google-forms/`;
 const gformsScript = gforms ? googleFormsScript(gformsEndpoint, gforms.token) : '';
+const sheets = await getSheetsConfig();
+const sheetsSyncedAt = sheets ? await sheetsLastSync() : undefined;
+const sheetsScript = sheets ? googleSheetsScript(`${Astro.url.origin}/api/integrations/google-sheets/`, sheets.token) : '';
 const lastSync = gformsLog.find((r) => !['connected', 'disconnected', 'key replaced'].includes(r.trigger));
 
 const whatsapp = await getWhatsApp();
@@ -618,8 +623,46 @@ const cards = [
       )}
     </section>
 
-    <!-- GOOGLE FORMS -->
-    <section id="google-forms" class="scroll-mt-20 rounded-3xl bg-white p-6 ring-1 ring-navy/5" data-gforms>
+    <!-- GOOGLE SHEETS -->
+    <section id="google-sheets" class="scroll-mt-20 rounded-3xl bg-white p-6 ring-1 ring-navy/5" data-gsheets>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">Google Sheets</h2>
+          <p class="mt-1 text-sm text-slate">Copies every lead and job application into your own Google Sheet, and checks for new ones every 5 minutes.</p>
+        </div>
+        <span class={`rounded-full px-3 py-1.5 text-xs font-semibold ${sheetsSyncedAt ? 'bg-olive text-white' : 'bg-mist text-slate'}`}>
+          {sheetsSyncedAt ? 'Connected' : sheets ? 'Waiting for your sheet' : 'Not connected'}
+        </span>
+      </div>
+      {sheetsSyncedAt && <p class="mt-3 text-sm text-slate">Your sheet last checked for new entries <time data-local datetime={sheetsSyncedAt}>{sheetsSyncedAt}</time>.</p>}
+      {!sheets ? (
+        <button data-gs-action="connect" class="btn-primary mt-6">Connect a Google Sheet</button>
+      ) : (
+        <>
+          <ol class="mt-6 grid gap-5 text-sm text-navy">
+            <li>
+              <p class="font-semibold">1. Copy this script. It contains your private key, so don't share it.</p>
+              <textarea readonly rows="6" aria-label="Google Sheets script" class="mt-2 w-full rounded-2xl border border-navy/15 bg-mist p-3 font-mono text-xs" data-gs-script>{sheetsScript}</textarea>
+              <button data-gs-copy class="tool mt-2">Copy script</button>
+            </li>
+            <li><p class="font-semibold">2. Open a new sheet at <a href="https://sheets.new" target="_blank" rel="noopener" class="underline">sheets.new</a>, then <em>Extensions</em> → <em>Apps Script</em>. Delete what's there, paste the script and click Save.</p></li>
+            <li><p class="font-semibold">3. Choose <em>setup</em> in the function list, click <em>Run</em> and allow access.</p>
+              <p class="mt-1 text-slate">Google warns that the app isn't verified because it's your own script. Click <em>Advanced</em>, then <em>Go to project</em>. Two tabs fill up: Leads and Job applications.</p></li>
+          </ol>
+          <p class="mt-5 text-sm text-slate">You can sort, move columns and add your own. Keep the headings in row 1. Anyone who can edit the sheet can see the key, so share it as <em>Viewer</em>. Leads you delete here stay in the sheet.</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button data-gs-action="connect" data-confirm="Create a new key? Your sheet stops updating until you paste the new script." class="tool">New key</button>
+            <button data-gs-action="disconnect" data-confirm="Disconnect Google Sheets? New entries stop arriving. Rows already in your sheet stay." class="tool tool--danger">Disconnect</button>
+          </div>
+        </>
+      )}
+      <p data-gs-msg role="status" class="mt-4 text-sm font-medium"></p>
+    </section>
+
+    <!-- GOOGLE FORMS (closed unless a form is in use) -->
+    <details class="group" open={!!gforms?.formTitle} data-gforms-box>
+    <summary class="cursor-pointer rounded-3xl bg-white p-6 text-sm font-semibold text-navy ring-1 ring-navy/5">Google Forms (optional): import answers from a Google Form as leads</summary>
+    <section id="google-forms" class="mt-3 scroll-mt-20 rounded-3xl bg-white p-6 ring-1 ring-navy/5" data-gforms>
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold">Google Forms integration</h2>
@@ -700,6 +743,7 @@ const cards = [
         </details>
       )}
     </section>
+    </details>
 
     <section class="rounded-3xl bg-white p-6 ring-1 ring-navy/5">
       <h2 class="text-2xl font-bold">WhatsApp button</h2>
@@ -812,7 +856,9 @@ const cards = [
     if (res.status === 401) return location.assign('/admin/');
     const body = await res.json().catch(() => ({}));
     socialMsg.className = `text-sm font-medium ${body.ok ? 'text-olive' : 'text-red-700'}`;
-    socialMsg.textContent = body.ok ? 'Saved. Footer icons update within 5 minutes.' : body.error || 'Could not save.';
+    socialMsg.textContent = body.ok ? 'Saved. The footer shows your changes now. Visitors who were already on the site see them within 5 minutes.' : body.error || 'Could not save.';
+    // The browser keeps the footer links for 5 minutes; replace its copy right away
+    if (body.ok) void fetch('/api/social/', { cache: 'reload' });
     if (body.ok) Object.entries(body.socials as Record<string, string>).forEach(([k, v]) => { (socialForm.elements.namedItem(k) as HTMLInputElement).value = v; });
   });
 
@@ -1009,7 +1055,29 @@ const cards = [
     location.assign(`/admin/lead/?id=${body.id}`);
   });
 
+  // ---- Settings: Google Sheets ----
+  const gs = document.querySelector<HTMLElement>('[data-gsheets]');
+  if (gs) {
+    const msg = gs.querySelector<HTMLElement>('[data-gs-msg]')!;
+    const tell = (ok: boolean, text: string) => { msg.className = `mt-4 text-sm font-medium ${ok ? 'text-olive' : 'text-red-700'}`; msg.textContent = text; };
+    gs.querySelectorAll<HTMLButtonElement>('[data-gs-action]').forEach((b) => b.addEventListener('click', async () => {
+      if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+      const res = await fetch('/api/admin/google-sheets/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: b.dataset.gsAction }) });
+      if (res.status === 401) return location.assign('/admin/');
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) return tell(false, data.error || 'Something went wrong.');
+      location.hash = 'google-sheets';
+      location.reload();
+    }));
+    gs.querySelector('[data-gs-copy]')?.addEventListener('click', async () => {
+      const box = gs.querySelector<HTMLTextAreaElement>('[data-gs-script]')!;
+      try { await navigator.clipboard.writeText(box.value); tell(true, 'Script copied. Paste it into Apps Script in your sheet.'); }
+      catch { box.select(); tell(false, 'Could not copy. The script is selected: press Ctrl+C (Cmd+C on Mac).'); }
+    });
+  }
+
   // ---- Settings: Google Forms ----
+  if (location.hash === '#google-forms') document.querySelector<HTMLDetailsElement>('[data-gforms-box]')!.open = true;
   const gf = document.querySelector<HTMLElement>('[data-gforms]');
   if (gf) {
     const msg = gf.querySelector<HTMLElement>('[data-gf-msg]')!;
