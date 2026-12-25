@@ -22,6 +22,14 @@ It builds the site, updates the database tables and publishes. A failed build pu
 nothing. To go back to the previous version: `npx wrangler rollback`.
 It publishes the files in this folder, including edits not yet committed.
 
+The www redirect rarely changes: `npx wrangler deploy -c www/wrangler.jsonc`.
+
+## DNS
+
+Both Workers answer through routes (`armedias.com/*`, `www.armedias.com/*`), which only work
+while the `armedias.com` and `www` DNS records exist and are **Proxied** (orange cloud).
+Don't delete them, even though they still name the old server: visitors never reach it.
+
 ## Secrets
 
 Set each once with `npx wrangler secret put NAME` (it asks for the value; never commit it):
@@ -34,7 +42,7 @@ website@armedias.com).
 
 Workers can't reach Hostinger's SMTP server, so mail goes through Cloudflare:
 
-1. `npx wrangler email sending enable armedias.com` adds records under `cf-bounce` only.
+1. Email Sending is enabled for armedias.com (its records are all under `cf-bounce`).
 2. Dashboard > Email > Destination addresses: add the `CONTACT_TO` address and click the
    link in the email. Sending to verified addresses is free.
 
