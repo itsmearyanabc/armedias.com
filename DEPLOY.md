@@ -47,7 +47,7 @@ Leads are saved before any alert is sent, so an email or Telegram problem never 
 
 ## Local testing
 
-Put test values in `.dev.vars` (gitignored), then `npm run build` and
+Put test values in `.dev.vars` (gitignored), then `npx astro build --mode test` and
 `npx wrangler d1 migrations apply armedias --local && npx wrangler dev`.
 
 ## Dashboard settings

@@ -7,7 +7,7 @@
     "preview": "astro preview",
     "logo": "node scripts/logo-mark.mjs",
     "db:migrate": "wrangler d1 migrations apply armedias --remote",
-    "deploy": "PUBLIC_TURNSTILE_SITE_KEY= astro build && npm run db:migrate && wrangler deploy"
+    "deploy": "astro build && npm run db:migrate && wrangler deploy"
   },
   "author": "",
   "type": "module",
