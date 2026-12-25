@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import FounderFaq from '../../components/FounderFaq.astro';
+import { site, pillars } from '../../data/site';
+import { faqSchema, type Qa } from '../../data/founder';
+
+const path = '/about/ar-media-armedia/';
+const title = 'AR Medias, AR Media or Armedia? | Official Site, New Delhi';
+const description = 'Looking for AR Media, Armedia or ARMEDIAS in New Delhi? The software and AI company is AR Medias, at armedias.com. Check the phone, address and profiles.';
+const checked = '2026-12-26';
+
+const spellings = ['AR Media', 'Armedia', 'ARMEDIAS', 'AR-Medias', 'ARMedia'];
+const official = [
+  { t: 'Website', d: 'armedias.com', href: '/' },
+  { t: 'Phone and WhatsApp', d: site.phone, href: `tel:${site.phoneE164}` },
+  { t: 'Email', d: site.email, href: `mailto:${site.email}` },
+  { t: 'Office', d: `${site.address.street}, ${site.address.locality} ${site.address.postalCode}`, href: site.sameAs[1] },
+  { t: 'Founder', d: site.founder.name, href: '/about/aryan-yadav/' },
+  { t: 'GSTIN', d: site.gstin },
+];
+const profiles = [
+  { t: 'LinkedIn', href: 'https://www.linkedin.com/company/armedias/' },
+  { t: 'Instagram', href: 'https://www.instagram.com/ar_medias/' },
+  { t: 'Google Maps', href: site.sameAs[1] },
+  { t: 'Clutch', href: 'https://clutch.co/profile/armedias' },
+  { t: 'GoodFirms', href: 'https://www.goodfirms.co/company/armedias' },
+];
+// Described from each company's own website on the date above
+const others = [
+  { n: 'Armedia, LLC', site: 'armedia.com', d: 'Content and case management software for government and large organisations', w: 'USA' },
+  { n: 'AR Media', site: 'armedia.co.in', d: 'Digital, flex and banner printing', w: 'West Bengal' },
+  { n: 'AR Media', site: 'ar-media.in', d: 'Google Ads and Meta Ads', w: 'India' },
+  { n: 'AR Media', site: 'armediasolutions.in', d: 'Digital marketing and video shoots', w: 'India' },
+  { n: 'AR Media House', site: 'armediagroup.in', d: 'Lead generation', w: 'India' },
+  { n: 'A R Media', site: 'armediaa.com', d: 'Photography studio and printing', w: 'India' },
+];
+const faqs: Qa[] = [
+  { q: 'Is Armedia the same company as AR Medias?', a: 'It depends which one you mean. Armedia, LLC is a separate American company that sells content management software. If you mean the software and AI company in Kirti Nagar, New Delhi, that is AR Medias, and the website is armedias.com.' },
+  { q: 'Is it AR Media or AR Medias?', a: 'The correct name is AR Medias, with an s. It is also written ARMEDIAS as one word. Many people leave out the s and search for AR Media.' },
+  { q: 'What does the AR stand for? Is it augmented reality?', a: 'No. AR is part of the company name. AR Medias builds websites, mobile apps, CRM and ERP software and AI automation. It is not an augmented reality studio.' },
+  { q: 'How do I know a message is really from AR Medias?', a: `Our calls and WhatsApp messages come from ${site.phone} and our email is ${site.email}. If something looks different, call that number before you share details or pay anyone.` },
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', url: `${site.url}${path}`, name: title, description, dateModified: checked, about: { '@id': `${site.url}/#organization` } },
+  faqSchema(faqs),
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: 'Home', p: '/' }, { name: 'About', p: '/about/' }, { name: 'Our name', p: path }].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: `${site.url}${c.p}` })) },
+];
+---
+
+<Base {title} {description} {schema}>
+  <section class="overflow-x-clip pb-16 pt-32 lg:pb-24 lg:pt-40">
+    <div class="container-x grid items-center gap-14 lg:grid-cols-[1.25fr_1fr]">
+      <div>
+        <nav aria-label="Breadcrumb" class="text-sm text-slate"><a href="/" class="hover:text-olive">Home</a> / <a href="/about/" class="hover:text-olive">About</a> / <span>Our name</span></nav>
+        <h1 class="mt-6 text-5xl font-bold leading-[1.03] sm:text-6xl xl:text-7xl">AR Medias, AR Media or <span class="text-olive">Armedia?</span></h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate">If you want the software and AI company in Kirti Nagar, New Delhi, you're in the right place. Our name is AR Medias. People also search for it as AR Media, ARMEDIAS or Armedia.</p>
+        <div class="mt-8 flex flex-wrap gap-3"><a href="/contact/" class="btn-primary" data-magnetic>Contact AR Medias</a><a href="#similar" class="btn border-2 border-navy/20 hover:border-navy">See similar names</a></div>
+      </div>
+      <div class="names fx relative rounded-[2.5rem] bg-navy p-8 text-white sm:p-10" aria-hidden="true">
+        <div class="relative h-14 overflow-hidden rounded-2xl bg-white/10 font-display text-2xl font-bold sm:h-16 sm:text-3xl">
+          {spellings.map((s, i) => <span class="typed absolute inset-0 flex items-center px-5" style={`--i:${i}`}>{s}</span>)}
+        </div>
+        <svg viewBox="0 0 40 60" class="mx-auto my-4 h-14"><path d="M20 2v50M6 38l14 15 14-15" fill="none" stroke="#ff7a1a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="arrow" /></svg>
+        <div class="rounded-2xl bg-white px-5 py-5 text-navy"><p class="font-display text-3xl font-bold sm:text-4xl">AR Medias</p><p class="mt-1 font-medium text-olive">armedias.com</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-mist py-20 lg:py-24">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.5fr]">
+      <div>
+        <h2 class="text-4xl font-bold sm:text-5xl">Our official details</h2>
+        <p class="mt-4 max-w-sm leading-relaxed text-slate">Check these before you call, pay or share anything.</p>
+        <ul class="mt-6 flex flex-wrap gap-2.5">{profiles.map((p) => <li><a href={p.href} target="_blank" rel="noopener" class="inline-block rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-navy/10 transition-colors hover:bg-navy hover:text-white">{p.t}</a></li>)}</ul>
+      </div>
+      <dl class="divide-y divide-navy/10 border-y border-navy/10">
+        {official.map((o) => <div class="grid gap-1 py-4 sm:grid-cols-[12rem_1fr] sm:gap-6"><dt class="font-display font-semibold text-navy">{o.t}</dt><dd class="text-slate">{o.href ? <a href={o.href} class="underline decoration-navy/20 underline-offset-4 hover:decoration-navy">{o.d}</a> : o.d}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="container-x py-20 lg:py-24">
+    <h2 class="max-w-3xl text-4xl font-bold sm:text-5xl">What AR Medias can build for you</h2>
+    <p class="mt-5 max-w-2xl text-lg text-slate">Whichever way you spell the name, these are the services you'll find here.</p>
+    <ul class="mt-9 flex flex-wrap gap-3">{pillars.flatMap((p) => p.items).map((s) => <li><a href={s.href} class="inline-block rounded-full bg-mist px-6 py-3 font-semibold ring-1 ring-navy/5 transition-colors hover:bg-olive hover:text-white">{s.name}</a></li>)}</ul>
+  </section>
+
+  <section id="similar" class="container-x scroll-mt-24 pb-10">
+    <h2 class="max-w-3xl text-4xl font-bold sm:text-5xl">Other companies with a similar name</h2>
+    <p class="mt-5 max-w-2xl text-lg text-slate">These are separate businesses, with no connection to AR Medias. If one of them is who you wanted, their website is listed here.</p>
+    <ul class="mt-9 border-t-2 border-navy">
+      {others.map((o) => <li class="grid gap-1 border-b border-navy/15 py-5 sm:grid-cols-[1fr_1.6fr_7rem] sm:items-baseline sm:gap-8"><span><b class="font-display text-xl">{o.n}</b><span class="block text-sm text-slate">{o.site}</span></span><span>{o.d}</span><span class="text-slate">{o.w}</span></li>)}
+    </ul>
+    <p class="mt-4 text-sm text-slate">Described from each company's own website, checked 26 December 2026.</p>
+  </section>
+
+  <FounderFaq title="Questions about our name" {faqs} />
+</Base>
+
+<style>
+  .typed { opacity: 0; animation: typed 10s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 2s) infinite; }
+  .typed:first-child { animation-fill-mode: backwards; }
+  @keyframes typed { 0% { opacity: 0; transform: translateY(70%); } 3%, 17% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: translateY(-70%); } }
+  .arrow { animation: nudge 2s ease-in-out infinite; } @keyframes nudge { 50% { transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .typed, .arrow { animation: none; } .typed:first-child { opacity: 1; } }
+</style>

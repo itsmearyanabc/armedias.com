@@ -83,6 +83,7 @@ Facts live in `src/data/founder.ts`; update `founderChecked` when you re-check t
 
 | Page | Searches it answers |
 |---|---|
+| /about/ar-media-armedia/ | armedia, ar media, ar medias, armedias, armedia delhi, ar media company |
 | /about/aryan-yadav/ | who is aryan yadav, aryan yadav founder, ar medias founder |
 | /about/aryan-yadav/projects/ | aryan yadav github, aryan yadav projects, aryan yadav portfolio |
 | /about/aryan-yadav/hackathons/ | aryan yadav hackathon, build with bharat 4.0 godcomplex |

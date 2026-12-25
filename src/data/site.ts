@@ -10,7 +10,7 @@ export const site = {
   legalName: 'AR Medias',
   url: 'https://armedias.com',
   founded: '2024-01-01',
-  projectsDelivered: 200,
+  projectsDelivered: 250,
   /** Google Analytics 4 measurement ID (added 24 Nov 2026). Empty string turns GA off. */
   gaMeasurementId: 'G-5SN2NB8WRN',
   founder: {
@@ -35,7 +35,7 @@ export const site = {
     countryName: 'India',
   },
   tagline: 'Software, apps, CRM/ERP and AI automation for growing businesses.',
-  sameAs: ['https://in.linkedin.com/in/aryan-yadav-9b954a2a6', googleListing, 'https://www.linkedin.com/company/armedias/', 'https://www.instagram.com/ar_medias/'],
+  sameAs: ['https://in.linkedin.com/in/aryan-yadav-9b954a2a6', googleListing, 'https://www.linkedin.com/company/armedias/', 'https://www.instagram.com/ar_medias/', 'https://clutch.co/profile/armedias', 'https://www.goodfirms.co/company/armedias'],
 };
 
 // Google Maps links for the office. Directions open the listing itself (by its place ID),

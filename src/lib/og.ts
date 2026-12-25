@@ -21,6 +21,7 @@ export const staticOgPages: Record<string, OgCard> = {
   '/process/': { title: 'A clear path from idea to launch', label: 'Our process' },
   '/about/': { title: 'The technology partner behind your growth', label: 'About' },
   '/about/aryan-yadav/': { title: 'Aryan Yadav, Founder of AR Medias', label: 'Founder' },
+  '/about/ar-media-armedia/': { title: 'AR Medias, AR Media or Armedia?', label: 'Our name' },
   '/about/aryan-yadav/projects/': { title: 'Projects by Aryan Yadav', label: 'Portfolio · GitHub' },
   '/about/aryan-yadav/hackathons/': { title: "Aryan Yadav's hackathon wins", label: 'Awards · 2026' },
   '/about/aryan-yadav/originx/': { title: 'ORIGINX: scan it, trust it', label: 'By Aryan Yadav & Mayank Kumar' },
