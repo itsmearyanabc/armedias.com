@@ -1,14 +1,14 @@
 ---
 import Admin from '../../layouts/Admin.astro';
 // Plain <img>: admin pages are rendered on request, where <Image> would point at the
-// runtime /_image endpoint that nginx does not serve.
+// runtime /_image endpoint, which this site does not use.
 import logo from '../../assets/logo-mark.png';
 import { clientIp, isAuthenticated, lockRemaining } from '../../server/auth';
 
 export const prerender = false;
 
-if (isAuthenticated(Astro.cookies)) return Astro.redirect('/admin/dashboard/');
-const lockedMs = lockRemaining(clientIp(Astro.request, Astro.clientAddress));
+if ((await isAuthenticated(Astro.cookies))) return Astro.redirect('/admin/dashboard/');
+const lockedMs = await lockRemaining(clientIp(Astro.request, Astro.clientAddress));
 ---
 
 <Admin title="Sign in">

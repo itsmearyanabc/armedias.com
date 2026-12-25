@@ -15,7 +15,7 @@ export const prerender = false;
 const idOf = (body: Record<string, unknown>) => (Number.isInteger(body.id) && (body.id as number) > 0 ? (body.id as number) : null);
 
 export const POST: APIRoute = async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const body = await jsonBody(ctx.request);
   if (!body) return bad('Invalid request.');
@@ -29,7 +29,7 @@ export const POST: APIRoute = async (ctx) => {
 };
 
 export const PATCH: APIRoute = async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const body = await jsonBody(ctx.request);
   const id = body && idOf(body);
@@ -53,7 +53,7 @@ export const PATCH: APIRoute = async (ctx) => {
 };
 
 export const DELETE: APIRoute = async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const body = await jsonBody(ctx.request);
   const id = body && idOf(body);

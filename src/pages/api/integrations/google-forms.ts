@@ -7,7 +7,7 @@ import { dbMessage } from '../../../server/leads';
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!authorized(request)) return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+  if (!(await authorized(request))) return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   let body: unknown;
   try {
     body = await request.json();

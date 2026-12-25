@@ -6,7 +6,7 @@ import { parseIds, setLeadStatus } from '../../../server/leads';
 export const prerender = false;
 
 export const POST: APIRoute = async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const body = await jsonBody(ctx.request);
   if (!body) return bad('Invalid request.');

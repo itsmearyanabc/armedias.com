@@ -1,6 +1,7 @@
 // Leads and job applications, stored in Supabase. Owns the record shapes, the admin list
 // filters and status changes. When Supabase can't be reached, new submissions wait in a
 // local outbox table and are sent on the next successful contact, so nothing is lost.
+import { waitUntil } from 'cloudflare:workers';
 import { db } from './db';
 import { supabase, SupabaseError } from './supabase';
 import type { Attribution } from './attribution';
@@ -54,11 +55,11 @@ async function insertSubmission(table: Table, row: Record<string, unknown>): Pro
 export async function saveSubmission(table: Table, row: Record<string, unknown>): Promise<Saved> {
   try {
     const created = await insertSubmission(table, row);
-    void flushOutbox();
+    waitUntil(flushOutbox());
     return { table, id: created.id };
   } catch (err) {
     console.error(`leads: saving to Supabase failed, queued locally (${(err as Error).message})`);
-    const { lastInsertRowid } = db.prepare('INSERT INTO outbox (created_at, kind, payload) VALUES (?, ?, ?)')
+    const { lastInsertRowid } = await db.prepare('INSERT INTO outbox (created_at, kind, payload) VALUES (?, ?, ?)')
       .run(new Date().toISOString(), table, JSON.stringify(row));
     return { table, outboxId: Number(lastInsertRowid) };
   }
@@ -69,40 +70,40 @@ export async function markEmailSent(saved: Saved) {
     await supabase.update(saved.table, [saved.id], { email_sent: true }).catch((err) =>
       console.error('leads: could not record email delivery', (err as Error).message));
   } else {
-    db.prepare(`UPDATE outbox SET payload = json_set(payload, '$.email_sent', json('true')) WHERE id = ?`).run(saved.outboxId);
+    await db.prepare(`UPDATE outbox SET payload = json_set(payload, '$.email_sent', json('true')) WHERE id = ?`).run(saved.outboxId);
   }
 }
 
-interface OutboxRow { id: number; kind: Table; payload: string; attempts: number }
-let flushing = false;
+interface OutboxRow { id: number; kind: Table; payload: string }
+const CLAIM_MS = 60_000; // longer than one Supabase call can take
 
-/** Send queued submissions to Supabase, oldest first. Stops at the first failure. */
+/**
+ * Send queued submissions to Supabase, oldest first. Stops at the first failure. Each row is
+ * claimed first, so two Workers running at once never send the same lead twice. Ten per run
+ * keeps within the free plan's limit on calls per request; the rest go on the next run
+ * (every 15 minutes, see src/worker.ts).
+ */
 export async function flushOutbox(): Promise<number> {
-  if (flushing) return 0;
-  flushing = true;
   let sent = 0;
-  try {
-    const rows = db.prepare('SELECT id, kind, payload, attempts FROM outbox ORDER BY id LIMIT 100').all() as unknown as OutboxRow[];
-    for (const row of rows) {
-      try {
-        await insertSubmission(row.kind, JSON.parse(row.payload));
-        db.prepare('DELETE FROM outbox WHERE id = ?').run(row.id);
-        sent++;
-      } catch (err) {
-        db.prepare('UPDATE outbox SET attempts = attempts + 1, last_error = ? WHERE id = ?').run((err as Error).message.slice(0, 500), row.id);
-        break;
-      }
+  while (sent < 10) {
+    const now = Date.now();
+    const row = await db.prepare(`UPDATE outbox SET claimed_until = ?1, attempts = attempts + 1
+      WHERE id = (SELECT id FROM outbox WHERE claimed_until < ?2 ORDER BY id LIMIT 1) RETURNING id, kind, payload`)
+      .get<OutboxRow>(now + CLAIM_MS, now);
+    if (!row) break;
+    try {
+      await insertSubmission(row.kind, JSON.parse(row.payload));
+    } catch (err) {
+      await db.prepare('UPDATE outbox SET claimed_until = 0, last_error = ? WHERE id = ?').run((err as Error).message.slice(0, 500), row.id);
+      break;
     }
-  } finally {
-    flushing = false;
+    await db.prepare('DELETE FROM outbox WHERE id = ?').run(row.id);
+    sent++;
   }
   return sent;
 }
 
-export const outboxSize = () => (db.prepare('SELECT COUNT(*) AS n FROM outbox').get() as { n: number }).n;
-
-// Retry queued submissions every five minutes while the server runs
-setInterval(() => { if (outboxSize()) void flushOutbox(); }, 5 * 60_000).unref();
+export const outboxSize = async () => (await db.prepare('SELECT COUNT(*) AS n FROM outbox').get<{ n: number }>())!.n;
 
 // ---------------------------------------------------------------------------
 // Admin: statuses
@@ -191,7 +192,7 @@ function nextDay(day: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-export async function leadPage(f: LeadFilters, statuses: LeadStatus[]): Promise<LeadPage> {
+export async function leadPage(f: LeadFilters, statuses: LeadStatus[], size = PAGE_SIZE): Promise<LeadPage> {
   const status = f.tab === 'all' ? null : statuses.find((s) => s.slug === f.tab)?.id ?? -1;
   return supabase.rpc<LeadPage>('lead_page', {
     p_status: status,
@@ -202,8 +203,8 @@ export async function leadPage(f: LeadFilters, statuses: LeadStatus[]): Promise<
     p_from: f.from ? `${f.from}T00:00:00${IST}` : null,
     p_to: f.to ? `${nextDay(f.to)}T00:00:00${IST}` : null,
     p_oldest_first: f.sort === 'oldest',
-    p_limit: PAGE_SIZE,
-    p_offset: (f.page - 1) * PAGE_SIZE,
+    p_limit: size,
+    p_offset: (f.page - 1) * size,
   });
 }
 

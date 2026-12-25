@@ -11,23 +11,23 @@ import { connect, disconnect, requestSync, setFieldMap, setWebAppUrl } from '../
 export const prerender = false;
 
 export const POST: APIRoute = async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const body = await jsonBody(ctx.request);
   if (!body) return bad('Invalid request.');
   switch (body.action) {
     case 'connect':
-      connect();
+      await connect();
       return ok();
     case 'disconnect':
-      disconnect();
+      await disconnect();
       return ok();
     case 'webapp': {
-      const r = setWebAppUrl(String(body.url ?? ''));
+      const r = await setWebAppUrl(String(body.url ?? ''));
       return typeof r === 'string' ? ok({ url: r }) : bad(r.error, 422);
     }
     case 'mapping': {
-      const r = setFieldMap(body.map && typeof body.map === 'object' ? (body.map as Record<string, unknown>) : {});
+      const r = await setFieldMap(body.map && typeof body.map === 'object' ? (body.map as Record<string, unknown>) : {});
       return 'error' in r ? bad(r.error, 422) : ok();
     }
     case 'sync': {

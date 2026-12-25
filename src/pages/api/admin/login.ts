@@ -19,10 +19,10 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress, url }) =
   const check = await verifyTurnstile(typeof body.token === 'string' ? body.token : '', ip);
   if (!check.ok) return Response.json({ ok: false, error: 'Please tick "Verify you are human" and try again.', check: true }, { status: 403 });
 
-  const result = attemptLogin(ip, email, password);
+  const result = await attemptLogin(ip, email, password);
   if (result.ok) {
-    const secure = url.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
-    createSession(cookies, secure);
+    const secure = url.protocol === 'https:';
+    await createSession(cookies, secure);
     return Response.json({ ok: true });
   }
   switch (result.reason) {

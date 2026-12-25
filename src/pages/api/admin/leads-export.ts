@@ -2,11 +2,14 @@
 // parameters as the dashboard). Selected rows are exported in the browser instead.
 import type { APIRoute } from 'astro';
 import { guard } from '../../../server/admin-api';
-import { dbMessage, LEAD_SOURCES, leadPage, listStatuses, parseLeadFilters, PAGE_SIZE, type Lead } from '../../../server/leads';
+import { dbMessage, LEAD_SOURCES, leadPage, listStatuses, parseLeadFilters, type Lead } from '../../../server/leads';
 
 export const prerender = false;
 
-const MAX_ROWS = 20_000;
+// Cloudflare's free plan allows 50 outside calls per request; 40 pages of 200 stays under it.
+// For a bigger export, filter by date and download in parts.
+const CHUNK = 200; // the database function's own maximum
+const MAX_ROWS = 40 * CHUNK;
 const columns: [keyof Lead | 'status' | 'found_via' | 'landing', string][] = [
   ['created_at', 'Date (UTC)'], ['source', 'Source'], ['found_via', 'Found via'], ['landing', 'First page'], ['status', 'Status'], ['name', 'Name'], ['email', 'Email'], ['phone', 'Phone'],
   ['company', 'Company'], ['service', 'Service'], ['country', 'Country'], ['budget', 'Budget'], ['message', 'Message'], ['page', 'Page'],
@@ -21,7 +24,7 @@ const cell = (v: unknown) => {
 
 
 export const GET: APIRoute = async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const filters = parseLeadFilters(ctx.url.searchParams);
   try {
@@ -29,9 +32,9 @@ export const GET: APIRoute = async (ctx) => {
     const names = new Map(statuses.map((s) => [s.id, s.name]));
     const rows: Lead[] = [];
     for (let page = 1; rows.length < MAX_ROWS; page++) {
-      const chunk = await leadPage({ ...filters, page }, statuses);
+      const chunk = await leadPage({ ...filters, page }, statuses, CHUNK);
       rows.push(...chunk.rows);
-      if (chunk.rows.length < PAGE_SIZE) break;
+      if (chunk.rows.length < CHUNK) break;
     }
     const csv = [columns.map(([, label]) => cell(label)).join(','),
       ...rows.map((l) => columns.map(([key]) => cell(key === 'status' ? names.get(l.status_id) : key === 'source' ? LEAD_SOURCES[l.source] : key === 'found_via' ? l.attribution?.channel : key === 'landing' ? l.attribution?.landing : l[key])).join(','))].join('\r\n');

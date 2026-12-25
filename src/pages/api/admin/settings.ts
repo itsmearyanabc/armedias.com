@@ -6,7 +6,7 @@ import { parseSocials, parseWhatsApp, setSetting, whatsAppUrl } from '../../../s
 export const prerender = false;
 
 export const POST: APIRoute = async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const { request } = ctx;
 
@@ -20,12 +20,12 @@ export const POST: APIRoute = async (ctx) => {
   if (body.socials) {
     const socials = parseSocials(body.socials);
     if ('error' in socials) return Response.json({ ok: false, error: socials.error }, { status: 422 });
-    setSetting('socials', JSON.stringify(socials));
+    await setSetting('socials', JSON.stringify(socials));
     return Response.json({ ok: true, socials });
   }
   const parsed = parseWhatsApp(String(body.whatsapp ?? ''), String(body.message ?? ''));
   if ('error' in parsed) return Response.json({ ok: false, error: parsed.error }, { status: 422 });
 
-  setSetting('whatsapp', JSON.stringify(parsed));
+  await setSetting('whatsapp', JSON.stringify(parsed));
   return Response.json({ ok: true, url: whatsAppUrl(parsed) });
 };

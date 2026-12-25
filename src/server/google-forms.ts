@@ -5,7 +5,7 @@
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { db } from './db';
 import { getSetting, setSetting } from './settings';
-import { supabase } from './supabase';
+import { supabase, SupabaseError } from './supabase';
 import { leadAlert, telegram, whatsAppLink } from './telegram';
 
 export const LEAD_FIELDS = {
@@ -27,9 +27,9 @@ export interface GoogleFormsConfig {
 
 const KEY = 'google_forms';
 
-export function getConfig(): GoogleFormsConfig | null {
+export async function getConfig(): Promise<GoogleFormsConfig | null> {
   try {
-    const raw = getSetting(KEY);
+    const raw = await getSetting(KEY);
     return raw ? (JSON.parse(raw) as GoogleFormsConfig) : null;
   } catch {
     return null;
@@ -38,8 +38,8 @@ export function getConfig(): GoogleFormsConfig | null {
 const saveConfig = (c: GoogleFormsConfig) => setSetting(KEY, JSON.stringify(c));
 
 /** Create (or replace) the connection key. Replacing it cuts off any script using the old one. */
-export function connect(): GoogleFormsConfig {
-  const old = getConfig();
+export async function connect(): Promise<GoogleFormsConfig> {
+  const old = await getConfig();
   const config: GoogleFormsConfig = {
     token: randomBytes(24).toString('base64url'),
     connectedAt: new Date().toISOString(),
@@ -49,20 +49,20 @@ export function connect(): GoogleFormsConfig {
     questions: old?.questions ?? [],
     fieldMap: old?.fieldMap ?? {},
   };
-  saveConfig(config);
-  logSync(old ? 'key replaced' : 'connected', {});
+  await saveConfig(config);
+  await logSync(old ? 'key replaced' : 'connected', {});
   return config;
 }
 
 /** Remove the key so the script can no longer send. Leads already imported stay. */
-export function disconnect() {
-  db.prepare('DELETE FROM settings WHERE key = ?').run(KEY);
-  logSync('disconnected', {});
+export async function disconnect() {
+  await db.prepare('DELETE FROM settings WHERE key = ?').run(KEY);
+  await logSync('disconnected', {});
 }
 
 /** True when the request carries the current connection key. */
-export function authorized(request: Request): boolean {
-  const config = getConfig();
+export async function authorized(request: Request): Promise<boolean> {
+  const config = await getConfig();
   const sent = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!config || !sent) return false;
   const a = createHash('sha256').update(sent).digest();
@@ -70,8 +70,8 @@ export function authorized(request: Request): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function setWebAppUrl(input: string): string | { error: string } {
-  const config = getConfig();
+export async function setWebAppUrl(input: string): Promise<string | { error: string }> {
+  const config = await getConfig();
   if (!config) return { error: 'Connect first.' };
   const raw = input.trim();
   if (raw) {
@@ -81,12 +81,12 @@ export function setWebAppUrl(input: string): string | { error: string } {
       return { error: 'Paste the web app URL from Apps Script (https://script.google.com/macros/s/…/exec).' };
     }
   }
-  saveConfig({ ...config, webAppUrl: raw });
+  await saveConfig({ ...config, webAppUrl: raw });
   return raw;
 }
 
-export function setFieldMap(map: Record<string, unknown>): GoogleFormsConfig | { error: string } {
-  const config = getConfig();
+export async function setFieldMap(map: Record<string, unknown>): Promise<GoogleFormsConfig | { error: string }> {
+  const config = await getConfig();
   if (!config) return { error: 'Connect first.' };
   const next: GoogleFormsConfig['fieldMap'] = {};
   for (const q of config.questions) {
@@ -97,7 +97,7 @@ export function setFieldMap(map: Record<string, unknown>): GoogleFormsConfig | {
   const twice = used.find((f, i) => used.indexOf(f) !== i);
   if (twice) return { error: `Only one question can fill "${LEAD_FIELDS[twice as LeadField]}".` };
   const updated = { ...config, fieldMap: next };
-  saveConfig(updated);
+  await saveConfig(updated);
   return updated;
 }
 
@@ -181,9 +181,31 @@ export function toLead(r: FormResponse, formId: string, map: GoogleFormsConfig['
 
 export interface SyncResult { received: number; inserted: number; duplicates: number; failed: number; errors: string[] }
 
+/**
+ * Insert rows, halving the batch when it fails, so one bad response doesn't block the rest
+ * and a large batch stays within the free plan's limit on calls per request. When Supabase
+ * itself is down the whole batch counts as failed, and the script retries it later.
+ */
+async function insertRows(rows: Record<string, unknown>[], result: SyncResult): Promise<void> {
+  if (!rows.length) return;
+  try {
+    result.inserted += await supabase.insertIgnoringDuplicates('leads', rows, 'external_id');
+  } catch (err) {
+    const down = err instanceof SupabaseError && err.status >= 500;
+    if (rows.length > 1 && !down) {
+      const half = Math.ceil(rows.length / 2);
+      await insertRows(rows.slice(0, half), result);
+      await insertRows(rows.slice(half), result);
+      return;
+    }
+    result.failed += rows.length;
+    if (result.errors.length < 5) result.errors.push((err as Error).message.slice(0, 200));
+  }
+}
+
 /** Save a batch of responses as leads; already imported responses are skipped. */
 export async function ingest(batch: IncomingBatch): Promise<SyncResult> {
-  let config = getConfig()!;
+  let config = (await getConfig())!;
   // Learn new questions, with a guessed mapping the admin can change
   const fresh = [...new Set(batch.responses.flatMap((r) => Object.keys(r.answers)))].filter((q) => !config.questions.includes(q));
   if (fresh.length || batch.formId !== config.formId || (batch.formTitle && batch.formTitle !== config.formTitle)) {
@@ -195,26 +217,14 @@ export async function ingest(batch: IncomingBatch): Promise<SyncResult> {
       if (fieldMap[q]) taken.add(fieldMap[q]);
     }
     config = { ...config, questions: [...config.questions, ...fresh].slice(0, 200), fieldMap, formId: batch.formId || config.formId, formTitle: batch.formTitle || config.formTitle };
-    saveConfig(config);
+    await saveConfig(config);
   }
 
   const result: SyncResult = { received: batch.responses.length, inserted: 0, duplicates: 0, failed: 0, errors: [] };
   const rows = batch.responses.map((r) => toLead(r, config.formId, config.fieldMap));
-  try {
-    result.inserted = rows.length ? await supabase.insertIgnoringDuplicates('leads', rows, 'external_id') : 0;
-  } catch {
-    // Find the rows that fail, one by one, so one bad response doesn't block the rest
-    for (const row of rows) {
-      try {
-        result.inserted += await supabase.insertIgnoringDuplicates('leads', [row], 'external_id');
-      } catch (err) {
-        result.failed++;
-        if (result.errors.length < 5) result.errors.push((err as Error).message.slice(0, 200));
-      }
-    }
-  }
+  await insertRows(rows, result);
   result.duplicates = result.received - result.inserted - result.failed;
-  logSync(batch.trigger, result);
+  await logSync(batch.trigger, result);
   // Telegram alert for a live form submission (never for "sync all" backfills)
   if (batch.trigger === 'submit' && result.inserted > 0 && rows.length <= 3) {
     await Promise.all(rows.map((r) => telegram(leadAlert(`🔔 New Google Forms lead: ${String(r.name)}`, [
@@ -235,7 +245,7 @@ export async function ingest(batch: IncomingBatch): Promise<SyncResult> {
 // ---------------------------------------------------------------------------
 
 export async function requestSync(mode: 'recent' | 'all'): Promise<{ ok: boolean; message: string }> {
-  const config = getConfig();
+  const config = await getConfig();
   if (!config) return { ok: false, message: 'Not connected.' };
   if (!config.webAppUrl) return { ok: false, message: 'Add the web app URL first (setup step 3).' };
   const url = new URL(config.webAppUrl);
@@ -246,13 +256,13 @@ export async function requestSync(mode: 'recent' | 'all'): Promise<{ ok: boolean
     const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; sent?: number; inserted?: number; failed?: number } | null;
     if (!res.ok || !body?.ok) {
       const message = body?.error === 'unauthorized' ? 'The script has a different key. Copy the script again.' : `The script did not run (${body?.error ?? `HTTP ${res.status}`}).`;
-      logSync(`sync ${mode}`, { failed: 0, error: message });
+      await logSync(`sync ${mode}`, { failed: 0, error: message });
       return { ok: false, message };
     }
     return { ok: true, message: `Sent ${body.sent ?? 0} response(s): ${body.inserted ?? 0} new, ${(body.sent ?? 0) - (body.inserted ?? 0) - (body.failed ?? 0)} already imported${body.failed ? `, ${body.failed} failed (will retry)` : ''}.` };
   } catch (err) {
     const message = `Could not reach the script (${(err as Error).name}).`;
-    logSync(`sync ${mode}`, { error: message });
+    await logSync(`sync ${mode}`, { error: message });
     return { ok: false, message };
   }
 }
@@ -263,11 +273,11 @@ export async function requestSync(mode: 'recent' | 'all'): Promise<{ ok: boolean
 
 export interface SyncLogRow { id: number; ts: string; trigger: string; received: number; inserted: number; duplicates: number; failed: number; error: string | null }
 
-function logSync(trigger: string, r: Partial<SyncResult> & { error?: string }) {
-  db.prepare('INSERT INTO sync_log (ts, trigger, received, inserted, duplicates, failed, error) VALUES (?, ?, ?, ?, ?, ?, ?)')
+async function logSync(trigger: string, r: Partial<SyncResult> & { error?: string }) {
+  await db.prepare('INSERT INTO sync_log (ts, trigger, received, inserted, duplicates, failed, error) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .run(new Date().toISOString(), trigger, r.received ?? 0, r.inserted ?? 0, r.duplicates ?? 0, r.failed ?? 0, r.error ?? (r.errors?.length ? r.errors.join(' | ') : null));
-  db.prepare('DELETE FROM sync_log WHERE id NOT IN (SELECT id FROM sync_log ORDER BY id DESC LIMIT 500)').run();
+  await db.prepare('DELETE FROM sync_log WHERE id NOT IN (SELECT id FROM sync_log ORDER BY id DESC LIMIT 500)').run();
 }
 
 export const syncHistory = (limit = 15) =>
-  db.prepare('SELECT * FROM sync_log ORDER BY id DESC LIMIT ?').all(limit) as unknown as SyncLogRow[];
+  db.prepare('SELECT * FROM sync_log ORDER BY id DESC LIMIT ?').all<SyncLogRow>(limit);

@@ -10,32 +10,31 @@ const GUARD_RESET_MS = 24 * 60 * 60 * 1000; // a clean day forgives earlier fail
 
 // Lockout schedule: 3 tries then 30 s, 2 tries then 1 min, then 1 try per lock
 // starting at 10 min and doubling each time.
-function rule(stage: number): { tries: number; lockMs: number } {
-  if (stage === 0) return { tries: 3, lockMs: 30_000 };
-  if (stage === 1) return { tries: 2, lockMs: 60_000 };
-  return { tries: 1, lockMs: 10 * 60_000 * 2 ** (stage - 2) };
-}
-
-interface Guard { ip: string; stage: number; failures: number; locked_until: number; last_attempt: number }
-
-function guardFor(ip: string, now: number): Guard {
-  const row = db.prepare('SELECT * FROM login_guard WHERE ip = ?').get(ip) as Guard | undefined;
-  if (!row || (now - row.last_attempt > GUARD_RESET_MS && row.locked_until < now)) {
-    return { ip, stage: 0, failures: 0, locked_until: 0, last_attempt: 0 };
-  }
-  return row;
-}
-
-function saveGuard(g: Guard) {
-  db.prepare(`INSERT INTO login_guard (ip, stage, failures, locked_until, last_attempt) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(ip) DO UPDATE SET stage = excluded.stage, failures = excluded.failures,
-    locked_until = excluded.locked_until, last_attempt = excluded.last_attempt`)
-    .run(g.ip, g.stage, g.failures, g.locked_until, g.last_attempt);
-}
+const TRIES = '(CASE login_guard.stage WHEN 0 THEN 3 WHEN 1 THEN 2 ELSE 1 END)';
+const LOCK_MS = '(CASE login_guard.stage WHEN 0 THEN 30000 WHEN 1 THEN 60000 ELSE 600000 * (1 << MIN(login_guard.stage - 2, 20)) END)';
 
 /** Milliseconds this IP must still wait, or 0 when it may try. */
-export function lockRemaining(ip: string, now = Date.now()): number {
-  return Math.max(0, guardFor(ip, now).locked_until - now);
+export async function lockRemaining(ip: string, now = Date.now()): Promise<number> {
+  const row = await db.prepare('SELECT locked_until FROM login_guard WHERE ip = ?').get<{ locked_until: number }>(ip);
+  return Math.max(0, (row?.locked_until ?? 0) - now);
+}
+
+interface Guard { stage: number; failures: number; locked_until: number }
+
+/**
+ * Count one login attempt before the password is checked, in a single statement, so many
+ * attempts sent at once can't slip past the limit. Undefined when the IP is locked.
+ */
+async function claimAttempt(ip: string, now: number): Promise<Guard | undefined> {
+  await db.prepare('DELETE FROM login_guard WHERE ip = ? AND last_attempt < ? AND locked_until < ?').run(ip, now - GUARD_RESET_MS, now);
+  return db.prepare(`INSERT INTO login_guard (ip, stage, failures, locked_until, last_attempt) VALUES (?1, 0, 1, 0, ?2)
+    ON CONFLICT(ip) DO UPDATE SET
+      failures = CASE WHEN failures + 1 >= ${TRIES} THEN 0 ELSE failures + 1 END,
+      locked_until = CASE WHEN failures + 1 >= ${TRIES} THEN ?2 + ${LOCK_MS} ELSE locked_until END,
+      stage = CASE WHEN failures + 1 >= ${TRIES} THEN stage + 1 ELSE stage END,
+      last_attempt = ?2
+    WHERE login_guard.locked_until <= ?2
+    RETURNING stage, failures, locked_until`).get<Guard>(ip, now);
 }
 
 function sameSecret(a: string, b: string): boolean {
@@ -51,62 +50,52 @@ export type LoginResult =
   | { ok: false; reason: 'invalid'; triesLeft: number; retryMs: number }
   | { ok: false; reason: 'not-configured' };
 
-export function attemptLogin(ip: string, email: string, password: string, now = Date.now()): LoginResult {
+export async function attemptLogin(ip: string, email: string, password: string, now = Date.now()): Promise<LoginResult> {
   const adminEmail = process.env.ADMIN_EMAIL ?? '';
   const adminPassword = process.env.ADMIN_PASSWORD ?? '';
   if (!adminEmail || !adminPassword) return { ok: false, reason: 'not-configured' };
 
-  const g = guardFor(ip, now);
-  if (g.locked_until > now) return { ok: false, reason: 'locked', retryMs: g.locked_until - now };
+  const g = await claimAttempt(ip, now);
+  if (!g) return { ok: false, reason: 'locked', retryMs: (await lockRemaining(ip, now)) || 1000 };
 
   // Evaluate both so timing doesn't reveal which one was wrong
   const emailOk = sameSecret(email.trim().toLowerCase(), adminEmail.trim().toLowerCase());
   const passOk = sameSecret(password, adminPassword);
   if (emailOk && passOk) {
-    db.prepare('DELETE FROM login_guard WHERE ip = ?').run(ip);
+    await db.prepare('DELETE FROM login_guard WHERE ip = ?').run(ip);
     return { ok: true };
   }
-
-  g.failures += 1;
-  g.last_attempt = now;
-  const { tries, lockMs } = rule(g.stage);
-  if (g.failures >= tries) {
-    g.locked_until = now + lockMs;
-    g.stage += 1;
-    g.failures = 0;
-    saveGuard(g);
-    return { ok: false, reason: 'invalid', triesLeft: 0, retryMs: lockMs };
-  }
-  saveGuard(g);
+  if (g.locked_until > now) return { ok: false, reason: 'invalid', triesLeft: 0, retryMs: g.locked_until - now };
+  const tries = g.stage === 0 ? 3 : g.stage === 1 ? 2 : 1;
   return { ok: false, reason: 'invalid', triesLeft: tries - g.failures, retryMs: 0 };
 }
 
 const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 
-export function createSession(cookies: AstroCookies, secure: boolean) {
+export async function createSession(cookies: AstroCookies, secure: boolean) {
   const token = randomBytes(32).toString('base64url');
   const expires = Date.now() + SESSION_TTL_MS;
-  db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
-  db.prepare('INSERT INTO sessions (token_hash, expires_at) VALUES (?, ?)').run(hashToken(token), expires);
+  await db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
+  await db.prepare('INSERT INTO sessions (token_hash, expires_at) VALUES (?, ?)').run(hashToken(token), expires);
   cookies.set(SESSION_COOKIE, token, {
     httpOnly: true, secure, sameSite: 'strict', path: '/', expires: new Date(expires),
   });
 }
 
-export function isAuthenticated(cookies: AstroCookies): boolean {
+export async function isAuthenticated(cookies: AstroCookies): Promise<boolean> {
   const token = cookies.get(SESSION_COOKIE)?.value;
   if (!token) return false;
-  const row = db.prepare('SELECT expires_at FROM sessions WHERE token_hash = ?').get(hashToken(token)) as { expires_at: number } | undefined;
+  const row = await db.prepare('SELECT expires_at FROM sessions WHERE token_hash = ?').get<{ expires_at: number }>(hashToken(token));
   return !!row && row.expires_at > Date.now();
 }
 
-export function destroySession(cookies: AstroCookies) {
+export async function destroySession(cookies: AstroCookies) {
   const token = cookies.get(SESSION_COOKIE)?.value;
-  if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token));
+  if (token) await db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token));
   cookies.delete(SESSION_COOKIE, { path: '/' });
 }
 
-/** Client IP. nginx resolves the real visitor IP (including behind Cloudflare) into X-Real-IP. */
+/** Client IP, set by Cloudflare on every request (visitors can't forge it). */
 export function clientIp(request: Request, fallback: string): string {
-  return request.headers.get('x-real-ip') || fallback;
+  return request.headers.get('cf-connecting-ip') || fallback;
 }

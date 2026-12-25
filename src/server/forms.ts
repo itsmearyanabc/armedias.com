@@ -1,18 +1,10 @@
 // Shared handling for public forms (contact, careers): field reading, JSON-or-redirect
 // responses and email notifications. Spam checks live in spam-guard.ts.
-import nodemailer from 'nodemailer';
+import { env } from 'cloudflare:workers';
 
-const env = (key: string) => process.env[key] ?? '';
-
-const transport = nodemailer.createTransport({
-  host: env('SMTP_HOST'),
-  port: Number(env('SMTP_PORT') || 465),
-  secure: Number(env('SMTP_PORT') || 465) === 465,
-  auth: { user: env('SMTP_USER'), pass: env('SMTP_PASS') },
-  connectionTimeout: 10_000,
-  greetingTimeout: 10_000,
-  socketTimeout: 15_000,
-});
+interface EmailBinding {
+  send(m: { to: string; from: { email: string; name: string }; subject: string; text: string; replyTo?: string | { email: string; name: string } }): Promise<unknown>;
+}
 
 /** Single line, bounded length, so values are safe inside mail headers. */
 export const line = (form: FormData, key: string, max: number) =>
@@ -42,20 +34,26 @@ export function responder(request: Request, failPath: string) {
       : new Response(null, { status: 303, headers: { Location: ok ? '/thank-you/' : `${failPath}?error=1` } });
 }
 
-/** Email the site owner. Returns false (and logs) when SMTP is missing or fails. */
+/**
+ * Email the site owner through Cloudflare Email Sending. CONTACT_TO must be a verified
+ * destination address in the Cloudflare account (free). Returns false (and logs) when email
+ * is not set up or fails.
+ */
 export async function notify(subject: string, body: string, replyTo?: { name: string; address: string }): Promise<boolean> {
-  if (!env('SMTP_HOST')) return false;
+  const mail = (env as unknown as { EMAIL?: EmailBinding }).EMAIL;
+  const to = process.env.CONTACT_TO?.trim();
+  if (!mail || !to) return false;
   try {
-    await transport.sendMail({
-      from: `"AR Medias Website" <${env('SMTP_USER')}>`,
-      to: env('CONTACT_TO') || env('SMTP_USER'),
-      replyTo,
-      subject,
+    await mail.send({
+      from: { name: 'AR Medias Website', email: process.env.CONTACT_FROM?.trim() || 'website@armedias.com' },
+      to,
+      ...(replyTo ? { replyTo: { name: replyTo.name, email: replyTo.address } } : {}),
+      subject: subject.slice(0, 900),
       text: body,
     });
     return true;
   } catch (err) {
-    console.error('notify: email failed', err);
+    console.error('notify: email failed', (err as { code?: string }).code ?? '', (err as Error).message);
     return false;
   }
 }

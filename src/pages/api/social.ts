@@ -4,5 +4,5 @@ import { getSocials } from '../../server/settings';
 
 export const prerender = false;
 
-export const GET: APIRoute = () =>
-  Response.json(getSocials(), { headers: { 'Cache-Control': 'public, max-age=300' } });
+export const GET: APIRoute = async () =>
+  Response.json(await getSocials(), { headers: { 'Cache-Control': 'public, max-age=300' } });

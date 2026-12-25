@@ -10,7 +10,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const text = await request.text();
     if (text.length < 2000) {
       const { p, r } = JSON.parse(text) as { p?: string; r?: string };
-      if (typeof p === 'string') recordPageview(request, clientIp(request, clientAddress), p, typeof r === 'string' ? r : '');
+      if (typeof p === 'string') await recordPageview(request, clientIp(request, clientAddress), p, typeof r === 'string' ? r : '');
     }
   } catch { /* malformed beacons are ignored */ }
   return new Response(null, { status: 204 });

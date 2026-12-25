@@ -1,113 +1,30 @@
-// SQLite database for analytics, settings and admin security state, using Node's built-in
-// driver (no native modules to compile on the VPS). Lives in DATA_DIR, outside the release
-// folders, so data survives deploys.
-import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Cloudflare D1 (SQLite) for analytics, settings and admin security state. The tables are
+// created by d1/*.sql (npm run db:migrate). Every call is a network request, so all of
+// them are async.
+import { env } from 'cloudflare:workers';
 
-const dir = process.env.DATA_DIR || join(process.cwd(), '.data');
-mkdirSync(dir, { recursive: true });
+type Value = string | number | null;
+interface D1Result { results: unknown[]; meta: { last_row_id: number; changes: number } }
+interface D1Statement {
+  bind(...values: Value[]): D1Statement;
+  first(): Promise<unknown>;
+  all(): Promise<D1Result>;
+  run(): Promise<D1Result>;
+}
 
-export const db = new DatabaseSync(join(dir, 'armedias.db'));
+const d1 = () => (env as unknown as { DB: { prepare(sql: string): D1Statement } }).DB;
 
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA busy_timeout = 3000;
-
-  -- Leads and applications now live in Supabase (see server/leads.ts). These two tables
-  -- hold what was received before the move; scripts/copy-to-supabase.mjs copies them over
-  -- and they are kept untouched as a backup.
-  CREATE TABLE IF NOT EXISTS submissions (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    created_at TEXT NOT NULL,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL,
-    phone TEXT,
-    company TEXT,
-    service TEXT,
-    country TEXT,
-    budget TEXT,
-    message TEXT NOT NULL,
-    page TEXT,
-    visitor_country TEXT,
-    email_sent INTEGER NOT NULL DEFAULT 0
-  );
-
-  CREATE TABLE IF NOT EXISTS pageviews (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ts TEXT NOT NULL,
-    day TEXT NOT NULL,
-    path TEXT NOT NULL,
-    referrer TEXT,
-    country TEXT,
-    device TEXT,
-    visitor TEXT NOT NULL
-  );
-  CREATE INDEX IF NOT EXISTS pageviews_day ON pageviews(day);
-
-  CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL);
-
-  CREATE TABLE IF NOT EXISTS login_guard (
-    ip TEXT PRIMARY KEY,
-    stage INTEGER NOT NULL DEFAULT 0,
-    failures INTEGER NOT NULL DEFAULT 0,
-    locked_until INTEGER NOT NULL DEFAULT 0,
-    last_attempt INTEGER NOT NULL DEFAULT 0
-  );
-
-  CREATE TABLE IF NOT EXISTS applications (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    created_at TEXT NOT NULL,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL,
-    phone TEXT,
-    role TEXT NOT NULL,
-    experience TEXT,
-    location TEXT,
-    portfolio TEXT,
-    cv TEXT,
-    message TEXT,
-    email_sent INTEGER NOT NULL DEFAULT 0
-  );
-
-  CREATE TABLE IF NOT EXISTS settings (
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-  );
-
-  -- Daily counters for simple events such as WhatsApp clicks
-  CREATE TABLE IF NOT EXISTS event_counts (
-    day TEXT NOT NULL,
-    name TEXT NOT NULL,
-    count INTEGER NOT NULL DEFAULT 0,
-    PRIMARY KEY (day, name)
-  );
-
-  -- Submissions waiting for Supabase when it couldn't be reached (kind: leads | applications)
-  CREATE TABLE IF NOT EXISTS outbox (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    created_at TEXT NOT NULL,
-    kind TEXT NOT NULL,
-    payload TEXT NOT NULL,
-    attempts INTEGER NOT NULL DEFAULT 0,
-    last_error TEXT
-  );
-
-  -- Google Forms sync history (see server/google-forms.ts)
-  CREATE TABLE IF NOT EXISTS sync_log (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ts TEXT NOT NULL,
-    trigger TEXT NOT NULL,
-    received INTEGER NOT NULL DEFAULT 0,
-    inserted INTEGER NOT NULL DEFAULT 0,
-    duplicates INTEGER NOT NULL DEFAULT 0,
-    failed INTEGER NOT NULL DEFAULT 0,
-    error TEXT
-  );
-
-  CREATE TABLE IF NOT EXISTS sessions (
-    token_hash TEXT PRIMARY KEY,
-    expires_at INTEGER NOT NULL
-  );
-`);
+export const db = {
+  prepare(sql: string) {
+    const bound = (params: Value[]) => d1().prepare(sql).bind(...params);
+    return {
+      /** The first row, or undefined. */
+      get: async <T>(...params: Value[]) => ((await bound(params).first()) ?? undefined) as T | undefined,
+      all: async <T>(...params: Value[]) => (await bound(params).all()).results as T[],
+      run: async (...params: Value[]) => {
+        const { meta } = await bound(params).run();
+        return { lastInsertRowid: meta.last_row_id, changes: meta.changes };
+      },
+    };
+  },
+};

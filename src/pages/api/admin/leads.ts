@@ -9,7 +9,7 @@ export const prerender = false;
 const str = (v: unknown, max: number) => String(v ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
 
 export const POST: APIRoute = async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const body = await jsonBody(ctx.request);
   if (!body) return bad('Invalid request.');

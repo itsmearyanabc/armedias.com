@@ -37,19 +37,19 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!cv) return respond(false, 'Please add a link to your CV.', 422);
 
   const ip = clientIp(request, clientAddress);
-  if (waitMs('careers', ip, LIMITS)) return respond(false, 'You just applied. Please wait a few minutes before sending another application.', 429);
+  if (await waitMs('careers', ip, LIMITS)) return respond(false, 'You just applied. Please wait a few minutes before sending another application.', 429);
 
   const check = await verifyTurnstile(line(form, 'cf-turnstile-response', 2048), ip);
   if (!check.ok) return respond(false, 'The security check did not pass. Please try again.', 403);
 
   const fingerprint = [email, role, cv];
-  if (isDuplicate('careers', fingerprint)) return respond(true);
+  if (await isDuplicate('careers', fingerprint)) return respond(true);
 
   const saved = await saveSubmission('applications', {
     created_at: new Date().toISOString(), name, email, phone: phone || null, role, experience: experience || null,
     location: location || null, portfolio: portfolio || null, cv, message: message || null,
   });
-  recordSubmission('careers', ip, fingerprint);
+  await recordSubmission('careers', ip, fingerprint);
 
   const [sent] = await Promise.all([notify(`Job application: ${role} from ${name}`, [
     `Name:       ${name}`,

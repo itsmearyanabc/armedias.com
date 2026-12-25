@@ -1,7 +1,7 @@
 ---
 import Admin from '../../layouts/Admin.astro';
 // Plain <img>: admin pages are rendered on request, where <Image> would point at the
-// runtime /_image endpoint that nginx does not serve.
+// runtime /_image endpoint, which this site does not use.
 import logo from '../../assets/logo-mark.png';
 import { isAuthenticated } from '../../server/auth';
 import { getStats } from '../../server/analytics';
@@ -15,12 +15,12 @@ import { eventsByPrefix, eventTotal, getSocials, getWhatsApp, socialNetworks, wh
 
 export const prerender = false;
 
-if (!isAuthenticated(Astro.cookies)) return Astro.redirect('/admin/');
+if (!(await isAuthenticated(Astro.cookies))) return Astro.redirect('/admin/');
 Astro.response.headers.set('Cache-Control', 'no-store');
 
 const ranges = [7, 30, 90] as const;
 const days = ranges.find((r) => String(r) === Astro.url.searchParams.get('range')) ?? 30;
-const stats = getStats(days);
+const stats = await getStats(days);
 
 const since = new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10);
 
@@ -72,7 +72,7 @@ const breakdowns = stats5 ? [
   ...(stats5.by_landing?.length ? [{ title: 'First page leads landed on', rows: stats5.by_landing }] : []),
 ] : [];
 
-const queued = outboxSize();
+const queued = await outboxSize();
 const statusById = new Map(statuses.map((s) => [s.id, s]));
 const tabStatus = filters.tab === 'all' ? null : statuses.find((s) => s.slug === filters.tab) ?? null;
 const leads: Lead[] = page.rows;
@@ -91,16 +91,16 @@ const exportParams = filterParams(filters, { page: 1 }).toString();
 const statusPayload = statuses.map(({ id, slug, name, color }) => ({ id, slug, name, color }));
 const spamId = statuses.find((s) => s.slug === 'spam')?.id;
 
-const gforms = googleFormsConfig();
-const gformsLog = syncHistory();
+const gforms = await googleFormsConfig();
+const gformsLog = await syncHistory();
 const gformsEndpoint = `${Astro.url.origin}/api/integrations/google-forms/`;
 const gformsScript = gforms ? googleFormsScript(gformsEndpoint, gforms.token) : '';
 const lastSync = gformsLog.find((r) => !['connected', 'disconnected', 'key replaced'].includes(r.trigger));
 
-const whatsapp = getWhatsApp();
-const socials = getSocials();
-const waClicks = eventTotal('whatsapp_click', since);
-const waByPage = eventsByPrefix('whatsapp_page:', since);
+const whatsapp = await getWhatsApp();
+const socials = await getSocials();
+const waClicks = await eventTotal('whatsapp_click', since);
+const waByPage = await eventsByPrefix('whatsapp_page:', since);
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
 const countryName = (code: string) => (code.length === 2 ? regionNames.of(code) ?? code : code);

@@ -1,4 +1,4 @@
-// Contact form endpoint. Runs on the Node server behind nginx; every other page is static.
+// Contact form endpoint. Runs in the Cloudflare Worker; every other page is static.
 // Each lead is checked for spam, saved to Supabase (visible in /admin/) and emailed to CONTACT_TO.
 import type { APIRoute } from 'astro';
 import { clientIp } from '../../server/auth';
@@ -51,7 +51,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
 
   const ip = clientIp(request, clientAddress);
-  const wait = waitMs('contact', ip, LIMITS);
+  const wait = await waitMs('contact', ip, LIMITS);
   if (wait) return respond(false, `Please wait ${Math.ceil(wait / 60_000)} minute(s) before sending another message.`, 429);
 
   const check = await verifyTurnstile(line(form, 'cf-turnstile-response', 2048), ip);
@@ -59,7 +59,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   // The same enquiry sent twice (double click, retry) is accepted once
   const fingerprint = [email || phone, message];
-  if (isDuplicate('contact', fingerprint)) return respond(true);
+  if (await isDuplicate('contact', fingerprint)) return respond(true);
 
   const attribution = readAttribution(form);
 
@@ -70,7 +70,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     budget: budget || null, message, page: page || null, visitor_country: countryOf(request),
     ...(attribution ? { attribution } : {}),
   });
-  recordSubmission('contact', ip, fingerprint);
+  await recordSubmission('contact', ip, fingerprint);
 
   // Email and Telegram go out together; neither waits for the other
   const [sent] = await Promise.all([notify(`New enquiry: ${service} (${country}) from ${name}`, [

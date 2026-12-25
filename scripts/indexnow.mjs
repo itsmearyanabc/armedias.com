@@ -3,7 +3,7 @@
 // IndexNow asks sites not to resubmit unchanged pages (https://www.indexnow.org/faq), so each
 // page is compared with the release this deploy replaced.
 // The key file public/3e17eeb933baa7a27093542b359faf23.txt proves the site owns this key.
-// deploy/deploy.sh runs it from the new release:  node scripts/indexnow.mjs <previous release folder>
+// Run by hand from the new build, with a copy of the previous one:  node scripts/indexnow.mjs <previous release folder>
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

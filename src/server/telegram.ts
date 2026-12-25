@@ -2,7 +2,7 @@
 // forms.ts; the lead is always saved before either is sent, so a Telegram outage never loses
 // a lead.
 //
-// Settings in /var/www/armedias/.env (never committed):
+// Worker secrets (npx wrangler secret put NAME):
 //   TELEGRAM_BOT_TOKEN  token from @BotFather
 //   TELEGRAM_CHAT_ID    the chat to alert; several chats can be separated by commas
 // With either missing, alerts are simply skipped.

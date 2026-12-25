@@ -1,123 +1,68 @@
-# Deploying armedias.com to a VPS
+# Deploying armedias.com on Cloudflare (free plan)
 
-> **This VPS (Ubuntu 24.04, PM2) uses the PM2 flow below.** It installs Node 24 separately in
-> `/opt/node24`, so the other PM2 apps keep their own Node version. `deploy/armedias.service`
-> is only for servers that use systemd instead of PM2.
+Pages, images and files are served straight from Cloudflare's network. One Worker
+(`src/worker.ts`) runs only for `/api/`, `/admin/` and addresses that have no page.
 
-The site is static HTML served by **nginx**. One small **Node** process (Node 24+) handles
-the contact form, the visitor counter and the admin panel at `/admin/`. Leads, visitor
-stats and login lockouts are stored in a SQLite file in `/var/www/armedias/data`.
-
-## One-time server setup (Ubuntu)
-
-1. Install Node.js 24 LTS, nginx, git and certbot:
-   ```bash
-   sudo apt update && sudo apt install -y nginx git certbot python3-certbot-nginx
-   curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt install -y nodejs
-   ```
-2. Create the app folder and environment file:
-   ```bash
-   sudo mkdir -p /var/www/armedias/releases /var/www/armedias/data
-   sudo chown -R $USER:www-data /var/www/armedias && sudo chmod 770 /var/www/armedias/data
-   cp .env.example /var/www/armedias/.env   # fill in ADMIN_EMAIL, ADMIN_PASSWORD, SMTP_PASS
-   chmod 640 /var/www/armedias/.env
-   ```
-3. Create the mailbox `noreply@armedias.com` in Hostinger email (or use any SMTP provider)
-   and put its password in `SMTP_PASS`.
-4. Point DNS: `A` records for `armedias.com` and `www.armedias.com` to the VPS IP.
-5. Install the service and nginx site:
-   ```bash
-   sudo cp deploy/armedias.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable armedias
-   sudo cp deploy/cloudflare-realip.conf /etc/nginx/snippets/
-   sudo cp deploy/security-headers.conf /etc/nginx/snippets/armedias-security-headers.conf
-   sudo cp deploy/nginx.conf /etc/nginx/sites-available/armedias.com
-   sudo ln -s /etc/nginx/sites-available/armedias.com /etc/nginx/sites-enabled/
-   ```
-6. Get HTTPS certificates (comment out the two `443` server blocks first if nginx refuses to
-   start without certificates, then restore them):
-   ```bash
-   sudo certbot certonly --nginx -d armedias.com -d www.armedias.com
-   ```
-
-## Cloudflare (free plan)
-
-Cloudflare adds a CDN and sends each visitor's country to the server, which the admin
-dashboard uses for "Visitors by country". Email stays on Hostinger Mail, so its records
-must be copied exactly and stay **DNS only** (grey cloud).
-
-### 1. Add the site and check the imported records
-
-Add `armedias.com` at dash.cloudflare.com (Free plan). Before changing nameservers, make
-sure the DNS page has exactly these records; add any that are missing:
-
-| Type | Name | Content | Proxy |
-|---|---|---|---|
-| A | `@` | `200.141.4.211` | Proxied |
-| AAAA | `@` | `2a02:4780:63:9dfa::1` | Proxied |
-| CNAME | `www` | `armedias.com` | Proxied |
-| MX | `@` | `mx1.hostinger.com` (priority 5) | DNS only |
-| MX | `@` | `mx2.hostinger.com` (priority 10) | DNS only |
-| TXT | `@` | `v=spf1 include:_spf.mail.hostinger.com ~all` | DNS only |
-| CNAME | `hostingermail-a._domainkey` | `hostingermail-a.dkim.mail.hostinger.com` | DNS only |
-| CNAME | `hostingermail-b._domainkey` | `hostingermail-b.dkim.mail.hostinger.com` | DNS only |
-| CNAME | `hostingermail-c._domainkey` | `hostingermail-c.dkim.mail.hostinger.com` | DNS only |
-| TXT | `_dmarc` | `v=DMARC1; p=none` | DNS only |
-| CNAME | `autodiscover` | `autodiscover.mail.hostinger.com` | DNS only |
-| CNAME | `autoconfig` | `autoconfig.mail.hostinger.com` | DNS only |
-
-Delete imported records for subdomains that are switched off (old app subdomains) only if
-you are sure nothing uses them.
-
-### 2. Settings (before switching nameservers)
-
-| Where | Setting | Value | Why |
-|---|---|---|---|
-| SSL/TLS → Overview | Encryption mode | **Full (strict)** | The server has a valid Let's Encrypt certificate |
-| SSL/TLS → Edge Certificates | Always Use HTTPS | **Off** | nginx already redirects; leaving it off keeps Let's Encrypt renewal on the plain HTTP path it uses today |
-| SSL/TLS → Edge Certificates | HSTS | **Off** | nginx already sends HSTS |
-| Security → Bots | Bot Fight Mode | **Off** | Can challenge crawlers |
-| Security → Bots / AI Crawl Control | Block AI bots | **Do not block** | robots.txt allows AI search and training crawlers |
-| Security → Bots / AI Crawl Control | AI Labyrinth, Managed robots.txt | **Off** | The site's own robots.txt must be served unchanged |
-| Speed → Optimization | Rocket Loader | **Off** | Rewrites script loading and can break the animations |
-| Scrape Shield | Email Address Obfuscation | **Off** | Keeps the email address identical for visitors and crawlers |
-| Network | IP Geolocation | **On** (default) | Sends the visitor's country header |
-| Caching | Caching level | Standard (default) | No "Cache Everything": forms, admin and API must reach the server |
-
-### 3. Switch nameservers
-
-In Hostinger (Domains → armedias.com → DNS / Nameservers) replace the nameservers with the
-two Cloudflare gives you. The switch takes minutes to a few hours.
-
-### 4. Check
-
-```bash
-curl -sI https://armedias.com/ | grep -iE 'cf-ray|server|strict-transport'
-certbot renew --dry-run
-```
-
-`cf-ray` in the output means Cloudflare is in front. Send a test email to and from
-info@armedias.com, then open `/admin/` after a few visits: "Visitors by country" fills in.
-
-## Admin panel
-
-- Sign in at `https://armedias.com/admin/` with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
-- After wrong passwords the IP is locked: 3 tries → 30 s, 2 tries → 1 min, then 1 try per lock
-  starting at 10 min and doubling (20 min, 40 min, …). A clean 24 hours resets it.
-- To change the password, edit `.env` and run `sudo systemctl restart armedias`.
-- Back up `/var/www/armedias/data/armedias.db` regularly; it holds all your leads.
+| Part | Where it lives |
+|---|---|
+| Website, forms, admin panel | Worker `armedias` |
+| www to non-www redirect | Worker `armedias-www` (`www/`) |
+| Visitor stats, settings, login lockouts, lead queue | D1 database `armedias` (tables in `d1/`) |
+| Leads and job applications | Supabase (`supabase/migrations`) |
+| Form emails | Cloudflare Email Sending, to `CONTACT_TO` |
+| Mailbox info@armedias.com | Hostinger Mail. **Keep this service**, and never change its MX, SPF or DKIM records |
 
 ## Every deploy
 
 ```bash
-cd /var/www/armedias && bash current/deploy/deploy.sh   # first time: run deploy/deploy.sh from a clone
+npm run deploy
 ```
 
-The script clones `main`, builds it in a new release folder, switches `current` to it,
-restarts the API and reloads nginx. Failed builds leave the live site untouched.
+It builds the site, updates the database tables and publishes. A failed build publishes
+nothing. To go back to the previous version: `npx wrangler rollback`.
+It publishes the files in this folder, including edits not yet committed.
+
+## Secrets
+
+Set each once with `npx wrangler secret put NAME` (it asks for the value; never commit it):
+`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
+`TURNSTILE_SECRET_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CONTACT_TO`.
+Setting one takes effect straight away. `CONTACT_FROM` is optional (default
+website@armedias.com).
+
+## Form emails
+
+Workers can't reach Hostinger's SMTP server, so mail goes through Cloudflare:
+
+1. `npx wrangler email sending enable armedias.com` adds records under `cf-bounce` only.
+2. Dashboard > Email > Destination addresses: add the `CONTACT_TO` address and click the
+   link in the email. Sending to verified addresses is free.
+
+Leads are saved before any alert is sent, so an email or Telegram problem never loses one.
+
+## Free plan limits
+
+- Pages and files: unlimited. Worker: 100,000 requests a day and 10 ms of computing each.
+- D1: 100,000 rows written a day. Lead export: up to 8,000 leads per download.
+
+## Local testing
+
+Put test values in `.dev.vars` (gitignored), then `npm run build` and
+`npx wrangler d1 migrations apply armedias --local && npx wrangler dev`.
+
+## Dashboard settings
+
+SSL/TLS > Edge Certificates > **Always Use HTTPS: On**. Keep Bot Fight Mode, AI bot
+blocking, Managed robots.txt, Rocket Loader and Email Address Obfuscation **off**.
+
+## Admin panel
+
+After wrong passwords the IP is locked: 3 tries, then 30 s; 2 tries, then 1 min; then 1 try
+per lock starting at 10 min and doubling. A clean 24 hours resets it.
 
 ## After the first deploy
 
-- Submit the contact form once and confirm the email arrives at info@armedias.com.
+- Submit the contact form once and confirm the email arrives.
 - Search engines (after the Cloudflare switch, so the TXT records go into Cloudflare):
   1. search.google.com/search-console → Add property → **Domain** → `armedias.com`.
      Copy the `google-site-verification=…` TXT value into Cloudflare DNS (`@`, DNS only),

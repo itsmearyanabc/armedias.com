@@ -10,8 +10,8 @@ const fail = (error: string, status: number) => Response.json({ ok: false, error
  * the error response. Changes must come from the admin page itself (same Origin), on top
  * of the SameSite=Strict session cookie.
  */
-export function guard({ request, cookies, url }: APIContext): Response | null {
-  if (!isAuthenticated(cookies)) return fail('Not signed in.', 401);
+export async function guard({ request, cookies, url }: APIContext): Promise<Response | null> {
+  if (!(await isAuthenticated(cookies))) return fail('Not signed in.', 401);
   if (request.method !== 'GET' && request.headers.get('origin') !== url.origin) return fail('Request blocked.', 403);
   return null;
 }
@@ -36,7 +36,7 @@ export const dbFail = (err: unknown) => {
 
 /** DELETE handler shared by the admin record lists (leads, applications). */
 export const deleteHandler = (table: 'leads' | 'applications'): APIRoute => async (ctx) => {
-  const denied = guard(ctx);
+  const denied = await guard(ctx);
   if (denied) return denied;
   const body = await jsonBody(ctx.request);
   if (!body) return bad('Invalid request.');

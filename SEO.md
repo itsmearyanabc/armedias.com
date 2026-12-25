@@ -12,7 +12,7 @@ that decides rankings. Work through "Launch week" first, then the monthly routin
 - XML sitemap (`/sitemap-index.xml`) with real dates for blog posts; robots.txt
 - RSS feed (`/rss.xml`) and `llms.txt` for AI search engines
 - A share image for every main page and blog post (`/og/*.png`)
-- Old `.php` URLs redirected (301) in `deploy/nginx.conf`
+- Old `.php` URLs redirected (301) in `src/worker.ts`
 - Fast pages: static HTML, self-hosted fonts preloaded, links prefetched on hover
 
 ## Keyword map
@@ -212,4 +212,4 @@ add Yandex Webmaster and Yandex Business for the Russian pages.
 - Don't create near-duplicate city pages ("software company in Noida", "… in Gurgaon")
   unless each has real, unique content.
 - Don't change URLs of pages that already rank; if you must, add a 301 redirect in
-  `deploy/nginx.conf`.
+  `src/worker.ts`.

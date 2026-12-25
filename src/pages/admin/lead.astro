@@ -7,7 +7,7 @@ import { dbMessage, LEAD_SOURCES, leadDetail, listStatuses, type LeadDetail, typ
 
 export const prerender = false;
 
-if (!isAuthenticated(Astro.cookies)) return Astro.redirect('/admin/');
+if (!(await isAuthenticated(Astro.cookies))) return Astro.redirect('/admin/');
 Astro.response.headers.set('Cache-Control', 'no-store');
 
 const id = Number.parseInt(Astro.url.searchParams.get('id') ?? '', 10);

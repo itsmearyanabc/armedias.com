@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "armedias",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    // Cloudflare drops ".html" from addresses; Yandex's ownership file must keep it
+    "run_worker_first": ["/yandex_dc19fd24f1b04d64.html"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "armedias", "database_id": "7c7fde39-51e0-445a-b84a-227f91a99c7b", "migrations_dir": "d1" }],
+  "send_email": [{ "name": "EMAIL" }],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true }
+}
