@@ -1,0 +1,168 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FounderHero from '../../../components/FounderHero.astro';
+import FounderFaq from '../../../components/FounderFaq.astro';
+import FounderSources from '../../../components/FounderSources.astro';
+import { site } from '../../../data/site';
+import { founderBase, personId, crumbs, faqSchema, sources, founderChecked, type Qa } from '../../../data/founder';
+
+const path = `${founderBase}originx/`;
+const title = 'ORIGINX: Scan a Product, See Its History | Aryan Yadav';
+const description = 'ORIGINX gives every product a digital passport that buyers can check by scanning a QR code. Built by Aryan Yadav and Mayank Kumar at Build with Bharat 4.0.';
+
+const steps = [
+  { icon: '🏷️', t: 'Identify', d: 'Each product or batch gets its own digital passport and QR code.' },
+  { icon: '✅', t: 'Verify', d: 'Anyone can scan the code to see the recorded journey and whether it is intact.' },
+  { icon: '🚨', t: 'Detect', d: 'Copied QR codes and records that no longer match are flagged.' },
+  { icon: '🔎', t: 'Explain', d: 'A trust score shows how far the record can be relied on.' },
+  { icon: '📣', t: 'Respond', d: 'A company can open an incident or recall a batch from every holder.' },
+];
+const parts = [
+  { t: 'Linked history', d: 'Every event carries a fingerprint of the one before it, so an edit or deletion breaks the chain.' },
+  { t: 'Blockchain proof', d: 'Fingerprints are anchored on an Ethereum-compatible chain. If no chain is connected, the proof shows as pending and is never faked.' },
+  { t: 'Two-sided handovers', d: 'The sender and the receiver both take part when goods change hands.' },
+  { t: 'Stock and shipments', d: 'Products, warehouses, stock movements and partly received shipments sit alongside the passport.' },
+];
+const faqs: Qa[] = [
+  { q: 'What is ORIGINX?', a: 'ORIGINX is software that gives physical products a digital passport. A buyer scans a QR code and sees the recorded history of that item, with proof that nobody has changed the record.' },
+  { q: 'Who built ORIGINX?', a: 'Aryan Yadav, founder of AR Medias, and Mayank Kumar built it as Team GodComplex. It won 3rd place at Build with Bharat 4.0 in Greater Noida in October 2026.' },
+  { q: 'Which industries is ORIGINX for?', a: 'The team started with medicines, where fake or untraceable stock can harm people. The same approach suits any product whose origin matters, such as food, cosmetics or spare parts.' },
+  { q: 'Is ORIGINX a finished product?', a: 'Not yet. It is a working hackathon project with public source code, and the team plans to develop it into a product businesses can use.' },
+  { q: 'Can a QR code alone prove a product is genuine?', a: 'No. A QR code can be photocopied. ORIGINX also checks the history behind the code and looks for signs that one code is being used on many items.' },
+];
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', '@id': `${site.url}${path}#originx`, name: 'ORIGINX', url: `${site.url}${path}`, codeRepository: sources.github.href,
+    description: 'A digital product passport system with a tamper-evident, blockchain-anchored history that anyone can check by scanning a QR code.',
+    programmingLanguage: ['TypeScript', 'Solidity'], author: [{ '@type': 'Person', '@id': personId, name: 'Aryan Yadav' }, { '@type': 'Person', name: 'Mayank Kumar' }],
+    award: '3rd Place, Build with Bharat 4.0 (October 2026)', dateModified: founderChecked,
+  },
+  faqSchema(faqs),
+  crumbs({ name: 'ORIGINX', path }),
+];
+const events = ['Made in factory', 'Left warehouse', 'Reached pharmacy'];
+---
+
+<Base {title} {description} {schema}>
+  <FounderHero
+    {path}
+    eyebrow="3rd place, Build with Bharat 4.0"
+    h1="ORIGINX:"
+    accent="scan it, trust it"
+    lead="ORIGINX gives every physical product a digital passport. Scan its QR code to see where it has been and whether anyone has changed the record. Aryan Yadav and Mayank Kumar built it in a 24-hour hackathon."
+    pose="scanning"
+    lines={['Is this one genuine? Scan it!', 'Every box has a story.', 'Change one record, break the chain.', 'We started with medicines.']}
+  >
+    <a href="#try" class="btn-ember" data-magnetic>Try to fake a record</a>
+    <a href={sources.github.href} class="btn-ghost" target="_blank" rel="noopener">View the code</a>
+  </FounderHero>
+
+  <!-- DEMO -->
+  <section id="try" class="scroll-mt-20 bg-navy py-20 text-white lg:py-28">
+    <div class="container-x">
+      <h2 class="max-w-3xl text-4xl font-bold text-white sm:text-5xl">Can you fake a product's history?</h2>
+      <p class="mt-5 max-w-2xl text-lg text-white/75">Change any record below. The fingerprints are real SHA-256, calculated in your browser. This is a small teaching demo of the idea, not the ORIGINX app.</p>
+      <ol class="chain mt-12 grid gap-10 lg:grid-cols-3 lg:gap-14" data-chain>
+        {events.map((e, i) => (
+          <li class="block-card relative rounded-[2rem] bg-white p-7 text-ink" data-block>
+            <label class="block"><span class="text-sm font-semibold text-slate">Record {i + 1}</span>
+              <input value={e} data-original={e} maxlength="40" autocomplete="off" class="mt-2 w-full rounded-xl border-2 border-navy/15 bg-mist px-4 py-3 font-display text-lg font-bold text-navy" /></label>
+            <p class="mt-4 text-sm text-slate">Fingerprint</p><p class="font-mono text-base font-semibold text-navy" data-hash>calculating…</p>
+            <p class="status mt-4 inline-block rounded-full px-4 py-1.5 text-sm font-bold" data-status>Matches</p>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-10 flex flex-wrap items-center gap-5">
+        <button type="button" class="btn-ember" data-reset>Reset the records</button>
+        <p class="font-display text-xl font-bold" data-verdict aria-live="polite">This history is intact.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="container-x py-20 lg:py-28">
+    <h2 class="max-w-3xl text-4xl font-bold sm:text-5xl">How does ORIGINX work?</h2>
+    <p class="mt-5 max-w-2xl text-lg text-slate">It follows a product through five steps, from its first label to a recall if something goes wrong.</p>
+    <div class="fx relative mt-14">
+      <div aria-hidden="true" class="track absolute left-0 right-0 top-8 hidden h-1 rounded-full bg-navy/10 lg:block"><span class="parcel absolute -top-6 grid size-12 place-items-center rounded-2xl bg-ember text-2xl shadow-lg shadow-ember/40">📦</span></div>
+      <ol class="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-5" data-reveal="stagger">
+        {steps.map((s, i) => (
+          <li class="lg:pt-20">
+            <span aria-hidden="true" class="step-icon grid size-14 place-items-center rounded-2xl bg-mist text-2xl" style={`--d:${i * 1.6}s`}>{s.icon}</span>
+            <h3 class="mt-4 text-xl font-bold">{s.t}</h3><p class="mt-2 leading-relaxed text-slate">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- INSIDE -->
+  <section class="bg-mist py-20 lg:py-24">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.5fr]">
+      <div><h2 class="text-4xl font-bold sm:text-5xl">What is inside it</h2>
+        <p class="mt-5 max-w-sm text-lg text-slate">Built with TypeScript, PostgreSQL and Solidity. There is an admin console, a company panel and a public page for buyers.</p>
+        <p class="mt-4 max-w-sm text-slate">Need something like this? See our <a class="font-semibold text-olive underline underline-offset-4" href="/services/blockchain-development/">blockchain development</a> and <a class="font-semibold text-olive underline underline-offset-4" href="/services/erp-development/">ERP and inventory</a> services.</p></div>
+      <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2" data-reveal="stagger">
+        {parts.map((p) => <div class="border-t-4 border-olive pt-5"><dt class="font-display text-xl font-bold text-navy">{p.t}</dt><dd class="mt-2 leading-relaxed text-slate">{p.d}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <FounderFaq title="Questions about ORIGINX" {faqs} />
+  <FounderSources items={[sources.github, sources.winners, sources.linkedin]} />
+</Base>
+
+<style>
+  .block-card { transition: transform 0.4s, box-shadow 0.4s, background-color 0.4s; box-shadow: 0 0 0 4px var(--color-olive-300); }
+  .status { background: #e4efd0; color: #3d5020; }
+  .block-card.is-broken { background: #fff1ec; box-shadow: 0 0 0 4px #e2542b; animation: shake 0.45s; }
+  .block-card.is-broken .status { background: #ffd9cc; color: #8f2508; }
+  .block-card:not(:last-child)::after { content: '🔗'; position: absolute; font-size: 1.75rem; left: 50%; bottom: -2.4rem; translate: -50% 0; animation: link 2.4s ease-in-out infinite; }
+  .block-card.is-broken:not(:last-child)::after { content: '💥'; }
+  @media (min-width: 1024px) { .block-card:not(:last-child)::after { left: auto; right: -2.65rem; bottom: 50%; translate: 0 50%; } }
+  @keyframes shake { 20% { transform: translateX(-8px) rotate(-1deg); } 40% { transform: translateX(7px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+  @keyframes link { 50% { transform: scale(1.18); } }
+  .track { container-type: inline-size; }
+  .parcel { left: 0; animation: ride 8s linear infinite; }
+  @keyframes ride { 0% { transform: translateX(0) rotate(0); opacity: 0; } 4% { opacity: 1; } 96% { opacity: 1; } 100% { transform: translateX(calc(100cqw - 3rem)); opacity: 0; } }
+  .step-icon { animation: hop 8s ease-in-out var(--d) infinite; }
+  @keyframes hop { 0%, 12%, 100% { transform: none; } 5% { transform: translateY(-12px) scale(1.15) rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce) { .block-card, .block-card::after, .parcel, .step-icon { animation: none !important; } }
+</style>
+
+<script>
+  // Each fingerprint covers this record plus the fingerprint before it, so one edit
+  // changes every fingerprint that follows.
+  const blocks = [...document.querySelectorAll<HTMLElement>('[data-block]')];
+  const inputs = blocks.map((b) => b.querySelector('input')!);
+  const verdict = document.querySelector<HTMLElement>('[data-verdict]')!;
+  const chain = async (values: string[]) => {
+    const out: string[] = [];
+    for (const v of values) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${out.at(-1) ?? ''}|${v}`));
+      out.push([...new Uint8Array(buf)].map((n) => n.toString(16).padStart(2, '0')).join(''));
+    }
+    return out;
+  };
+  const sealed = chain(inputs.map((i) => i.dataset.original!));
+  let run = 0;
+  const check = async () => {
+    const mine = ++run;
+    const [good, now] = await Promise.all([sealed, chain(inputs.map((i) => i.value))]);
+    if (mine !== run) return;
+    let bad = 0;
+    blocks.forEach((b, i) => {
+      const broken = good[i] !== now[i];
+      if (broken) bad++;
+      b.classList.toggle('is-broken', broken);
+      b.querySelector('[data-hash]')!.textContent = `${now[i].slice(0, 10)}…${now[i].slice(-6)}`;
+      b.querySelector('[data-status]')!.textContent = broken ? 'Does not match' : 'Matches';
+    });
+    const text = bad ? `Caught. ${bad} of 3 fingerprints no longer match.` : 'This history is intact.';
+    if (verdict.textContent !== text) verdict.textContent = text;
+  };
+  inputs.forEach((i) => i.addEventListener('input', check));
+  document.querySelector('[data-reset]')!.addEventListener('click', () => { inputs.forEach((i) => { i.value = i.dataset.original!; }); check(); });
+  inputs.forEach((i) => { i.value = i.dataset.original!; });
+  check();
+</script>

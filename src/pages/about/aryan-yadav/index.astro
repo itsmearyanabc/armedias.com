@@ -1,0 +1,163 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FounderHero from '../../../components/FounderHero.astro';
+import FounderFaq from '../../../components/FounderFaq.astro';
+import FounderSources from '../../../components/FounderSources.astro';
+import BirdMascot from '../../../components/BirdMascot.astro';
+import { site, pillars } from '../../../data/site';
+import { founderBase, founderUrl, founderFacts, founderFaqs, founderLinks, journey, personSchema, personId, crumbs, faqSchema, sources, founderChecked } from '../../../data/founder';
+
+const title = 'Who Is Aryan Yadav? Founder of AR Medias, New Delhi';
+const description = 'Aryan Yadav is the founder of AR Medias in New Delhi, a BCA student at Manipal University Jaipur, a hackathon prize winner and the creator of Arvis Builds.';
+
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'ProfilePage', '@id': `${founderUrl}#profile`, url: founderUrl, name: title, dateModified: founderChecked, mainEntity: personSchema },
+  { ...faqSchema(founderFaqs), about: { '@id': personId } },
+  crumbs(),
+];
+
+const work = [
+  { icon: '🏢', t: 'AR Medias', d: `The software company he founded. It has delivered ${site.projectsDelivered}+ projects: websites, apps, CRM and ERP systems and AI automation.`, href: '/work/', link: 'See client work' },
+  { icon: '📦', t: 'ORIGINX', d: 'A product passport system that lets anyone scan a QR code and check where a product has been.', href: `${founderBase}originx/`, link: 'How ORIGINX works' },
+  { icon: '🎬', t: 'Arvis Builds', d: 'Short videos on AI tools, open source and web security, in Hindi and English.', href: `${founderBase}arvis-builds/`, link: 'Watch the videos' },
+];
+---
+
+<Base {title} {description} {schema}>
+  <FounderHero
+    path={founderBase}
+    eyebrow="Founder, AR Medias"
+    h1="Aryan Yadav"
+    lead="Aryan Yadav is the founder of AR Medias, a software company in New Delhi that he started on 1 January 2024. He is also a BCA student at Manipal University Jaipur, a two-time hackathon prize winner and the creator behind Arvis Builds."
+    pose="coding"
+    lines={["Hi, I'm Aryan 👋", 'I started AR Medias in 2024.', 'ORIGINX took us 24 hours.', 'Learn. Build. Repeat.', 'Got an idea? Tell me about it.']}
+  >
+    <a href="/contact/" class="btn-ember" data-magnetic>Talk to Aryan</a>
+    <a href={site.founder.linkedin} class="btn-ghost" rel="noopener me" target="_blank">Connect on LinkedIn</a>
+  </FounderHero>
+
+  <!-- Skills belt -->
+  <div class="overflow-hidden bg-navy py-5" aria-hidden="true">
+    <div class="marquee" style="--speed:32s">
+      {[0, 1].map(() => (
+        <div class="marquee__track">
+          {['Founder', 'Builder', 'BCA student', 'AI agents', 'Hackathon winner', 'ORIGINX', 'Arvis Builds', 'New Delhi'].map((w) => <span class="flex items-center gap-4 font-display text-xl font-bold text-white">{w}<span class="text-ember">✦</span></span>)}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- FACTS -->
+  <section class="overflow-x-clip"><div class="container-x grid gap-12 py-20 lg:grid-cols-[1fr_1.5fr] lg:py-28">
+    <div class="lg:sticky lg:top-28 lg:self-start">
+      <p class="eyebrow">Quick facts</p>
+      <h2 class="mt-4 text-4xl font-bold sm:text-5xl">Aryan Yadav at a glance</h2>
+      <BirdMascot class="mt-14 w-32" say="All checked!" />
+    </div>
+    <dl class="fact-list">
+      {founderFacts.map((f) => (
+        <div class="fact grid gap-1 border-b border-navy/10 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+          <dt class="font-display font-bold text-olive">{f.t}</dt>
+          <dd class="text-lg leading-relaxed text-ink">{f.d}</dd>
+        </div>
+      ))}
+    </dl>
+  </div></section>
+
+  <!-- JOURNEY -->
+  <section class="relative overflow-hidden bg-navy py-20 text-white lg:py-28">
+    <div aria-hidden="true" class="blob pointer-events-none absolute -right-32 top-0 size-[30rem] rounded-full bg-olive/40 blur-3xl"></div>
+    <div class="container-x relative">
+      <p class="eyebrow text-ember-300!">His story so far</p>
+      <h2 class="mt-4 max-w-3xl text-4xl font-bold text-white sm:text-5xl">From a first website to hackathon stages</h2>
+      <ol class="journey relative mt-16 space-y-12 pl-12 lg:space-y-20 lg:pl-0">
+        <span aria-hidden="true" class="absolute left-[1.05rem] top-0 h-full w-1 rounded-full bg-white/12 lg:left-1/2 lg:-translate-x-1/2"></span>
+        <span aria-hidden="true" class="journey-line absolute left-[1.05rem] top-0 h-full w-1 origin-top rounded-full bg-linear-to-b from-olive-300 via-sun to-ember lg:left-1/2 lg:-translate-x-1/2"></span>
+        <span aria-hidden="true" class="journey-bird absolute left-0 top-0 z-10 w-11 lg:left-1/2 lg:w-20 lg:-translate-x-1/2"><BirdMascot class="w-full rounded-full bg-white p-1.5 shadow-xl shadow-black/30" /></span>
+        {journey.map((j, i) => (
+          <li class:list={['journey-item relative lg:w-[calc(50%-4rem)]', i % 2 && 'lg:ml-auto']} data-side={i % 2 ? 'right' : 'left'}>
+            <div class="rounded-[2rem] bg-white/7 p-7 ring-1 ring-white/12">
+              <p class="font-display text-sm font-bold uppercase tracking-[0.18em] text-sun">{j.when}</p>
+              <h3 class="mt-2 text-2xl font-bold text-white">{j.t}</h3>
+              <p class="mt-2 leading-relaxed text-white/75">{j.d}</p>
+              {j.href && <a href={j.href} class="mt-4 inline-block font-semibold text-ember-300 underline-offset-4 hover:underline">{j.link} →</a>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="container-x py-20 lg:py-28">
+    <h2 class="max-w-3xl text-4xl font-bold sm:text-5xl">What is Aryan Yadav building?</h2>
+    <p class="mt-5 max-w-2xl text-lg text-slate">Three things: a software company, a product-tracing system and a video channel.</p>
+    <ul class="mt-12 grid gap-5 md:grid-cols-3" data-reveal="stagger">
+      {work.map((w) => (
+        <li>
+          <a href={w.href} data-tilt class="work-card group flex h-full flex-col rounded-[2rem] bg-mist p-8 ring-1 ring-navy/5">
+            <span aria-hidden="true" class="work-icon grid size-16 place-items-center rounded-2xl bg-white text-3xl shadow-lg shadow-navy/10">{w.icon}</span>
+            <h3 class="mt-6 text-2xl font-bold">{w.t}</h3>
+            <p class="mt-3 flex-1 leading-relaxed text-slate">{w.d}</p>
+            <span class="mt-6 font-semibold text-olive">{w.link} <span class="inline-block transition-transform group-hover:translate-x-1.5">→</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-16 grid gap-6 lg:grid-cols-[1fr_1.6fr]">
+      <h3 class="text-2xl font-bold sm:text-3xl">What he works on for clients</h3>
+      <ul class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {pillars.map((p) => <li><p class="font-display text-lg font-bold text-navy">{p.title}</p><p class="mt-1 text-slate">{p.lead}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROFILES -->
+  <section class="bg-mist py-20 lg:py-24">
+    <div class="container-x">
+      <h2 class="max-w-3xl text-4xl font-bold sm:text-5xl">Where to find Aryan online</h2>
+      <p class="mt-5 max-w-2xl text-lg text-slate">Several people share the name Aryan Yadav. These four profiles belong to the founder of AR Medias.</p>
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
+        {founderLinks.map((l) => (
+          <li><a href={l.href} rel="noopener me" target="_blank" class="profile block h-full rounded-3xl bg-white p-6 ring-1 ring-navy/5">
+            <span class="font-display text-xl font-bold text-navy">{l.name}</span>
+            <span class="mt-1 block font-semibold text-olive">{l.handle}</span>
+            <span class="mt-3 block text-slate">{l.note}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <FounderFaq title="Questions people ask about Aryan" faqs={founderFaqs} />
+  <FounderSources items={[sources.linkedin, sources.winners, sources.krmu, sources.instagram, sources.youtube]} />
+</Base>
+
+<style>
+  .work-card { transition: background-color 0.4s, box-shadow 0.4s; }
+  .work-card:hover { background: #fff; box-shadow: 0 30px 60px -30px rgb(19 33 58 / 0.4); }
+  .work-icon { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .work-card:hover .work-icon { transform: rotate(-10deg) scale(1.15); }
+  .profile { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s; }
+  .profile:hover { transform: translateY(-6px); box-shadow: 0 24px 40px -24px rgb(19 33 58 / 0.45); }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  if (document.documentElement.classList.contains('js-motion')) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray<HTMLElement>('.fact').forEach((el) => gsap.from(el, { x: 40, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 94%', once: true } }));
+    // Ari flies down the timeline as you scroll, drawing the line behind him
+    const list = document.querySelector<HTMLElement>('.journey')!;
+    const st = { trigger: list, start: 'top 60%', end: 'bottom 60%', scrub: 0.6, invalidateOnRefresh: true };
+    gsap.fromTo('.journey-line', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: st });
+    const bird = document.querySelector<HTMLElement>('.journey-bird')!;
+    gsap.to(bird, { y: () => list.offsetHeight - bird.offsetHeight, ease: 'none', scrollTrigger: { ...st, onToggle: (s) => bird.firstElementChild?.classList.toggle('is-flying', s.isActive) } });
+    const wide = matchMedia('(min-width: 1024px)').matches;
+    gsap.utils.toArray<HTMLElement>('.journey-item').forEach((el) => gsap.from(el, {
+      x: wide ? (el.dataset.side === 'left' ? -90 : 90) : 40, rotate: wide ? (el.dataset.side === 'left' ? -4 : 4) : 0, opacity: 0, duration: 0.9, ease: 'back.out(1.4)',
+      scrollTrigger: { trigger: el, start: 'top 86%', once: true },
+    }));
+  }
+</script>

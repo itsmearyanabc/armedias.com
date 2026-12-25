@@ -1,0 +1,140 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FounderHero from '../../../components/FounderHero.astro';
+import FounderFaq from '../../../components/FounderFaq.astro';
+import FounderSources from '../../../components/FounderSources.astro';
+import { site } from '../../../data/site';
+import { founderBase, founderLinks, personId, crumbs, faqSchema, sources, founderChecked, videos, type Qa } from '../../../data/founder';
+
+const path = `${founderBase}arvis-builds/`;
+const title = 'Arvis Builds: AI and Tech Videos by Aryan Yadav';
+const description = 'Arvis Builds (@arvis.builds) is where Aryan Yadav, founder of AR Medias, shares AI tools, open-source projects and web security in short Hindi and English videos.';
+const topics = [...new Set(videos.map((v) => v.topic))];
+const tones: Record<string, string> = { 'AI explained': '#13213a', 'Developer tools': '#556b2f', 'Web security': '#b93d0b', 'Free tools': '#1d3155' };
+const faqs: Qa[] = [
+  { q: 'Who is Arvis Builds?', a: 'Arvis Builds is Aryan Yadav, the founder of AR Medias in New Delhi. He posts as @arvis.builds on Instagram and YouTube.' },
+  { q: 'What does Arvis Builds post about?', a: 'AI tools and how they work, open-source GitHub projects, tools for developers, and web security. Most videos are short, and many mix Hindi and English.' },
+  { q: 'What is ARVIS, the AI agent?', a: 'ARVIS is an AI agent Aryan is building for business automation at AR Medias. It helps with lead research, outreach and daily updates through Telegram. It is still in development.' },
+  { q: 'Is Arvis Builds connected to other accounts called Arvis?', a: 'No. Other people use similar names. The accounts run by Aryan Yadav are @arvis.builds on Instagram and @arvis.builds on YouTube.' },
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', url: `${site.url}${path}`, name: title, dateModified: founderChecked, about: { '@type': 'Person', '@id': personId, name: 'Aryan Yadav', alternateName: 'Arvis Builds' }, sameAs: [sources.instagram.href, sources.youtube.href],
+    mainEntity: { '@type': 'ItemList', itemListElement: videos.map((v, i) => ({ '@type': 'ListItem', position: i + 1, name: v.t, url: `https://www.youtube.com/watch?v=${v.id}` })) } },
+  faqSchema(faqs),
+  crumbs({ name: 'Arvis Builds', path }),
+];
+const chat = [
+  { who: 'me', t: 'Good morning ARVIS. What is on today?' },
+  { who: 'bot', t: 'Morning! I have today’s research ready and two messages waiting for your OK.' },
+  { who: 'me', t: 'Show me the first one.' },
+  { who: 'bot', t: 'Here it is. Nothing is sent until you approve it.' },
+];
+---
+
+<Base {title} {description} {schema}>
+  <FounderHero
+    {path}
+    eyebrow="@arvis.builds"
+    h1="Arvis Builds"
+    lead="Arvis Builds is Aryan Yadav's channel for AI, open source and software. He finds useful tools, tries them and explains them in short videos, in Hindi and English. Aryan is also the founder of AR Medias."
+    pose="filming"
+    lines={['Rolling! 🎬', 'Learn. Build. Repeat.', 'Aaj ka tool ekdum free hai!', 'Which tool should I try next?']}
+  >
+    <a href={sources.youtube.href} class="btn-ember" data-magnetic target="_blank" rel="noopener me">Watch on YouTube</a>
+    <a href={sources.instagram.href} class="btn-ghost" target="_blank" rel="noopener me">Follow on Instagram</a>
+  </FounderHero>
+
+  <!-- VIDEOS -->
+  <section class="container-x py-16 lg:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 class="max-w-2xl text-4xl font-bold sm:text-5xl">Pick something to watch</h2>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter videos by topic" data-filters>
+        {['All', ...topics].map((t, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-topic={t} class="filter rounded-full bg-mist px-4 py-2 text-sm font-semibold text-navy">{t}</button>)}
+      </div>
+    </div>
+    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-videos>
+      {videos.map((v, i) => (
+        <li data-kind={v.topic}>
+          <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener" class="video group block h-full overflow-hidden rounded-[2rem] bg-white ring-1 ring-navy/8">
+            <span class="fx relative grid h-44 place-items-center overflow-hidden" style={`background:${tones[v.topic]}`} aria-hidden="true">
+              <span class="wave absolute inset-x-0 bottom-0 flex h-16 items-end justify-center gap-1.5 opacity-30">{Array.from({ length: 18 }, (_, b) => <i style={`--d:${-((b * 7 + i * 3) % 11) / 5}s;height:${30 + ((b * 37 + i * 13) % 70)}%`}></i>)}</span>
+              <span class="emoji text-6xl" style={`--d:${i * -0.7}s`}>{v.icon}</span>
+              <span class="play absolute right-4 top-4 grid size-11 place-items-center rounded-full bg-ember text-navy">▶</span>
+            </span>
+            <span class="block p-6"><span class="text-sm font-semibold text-olive">{v.topic}</span>
+              <span class="mt-2 block font-display text-xl font-bold leading-snug text-ink">{v.t}</span>
+              <time class="mt-3 block text-sm text-slate" datetime={v.date}>{new Date(v.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- ARVIS AGENT -->
+  <section class="bg-navy py-20 text-white lg:py-28">
+    <div class="container-x grid items-center gap-14 lg:grid-cols-2">
+      <div>
+        <h2 class="text-4xl font-bold text-white sm:text-5xl">What is ARVIS?</h2>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-white/80">ARVIS is also the name of an AI agent Aryan is building for business automation at AR Medias. It helps with lead research, outreach and daily updates, and he talks to it through Telegram.</p>
+        <p class="mt-4 max-w-xl text-lg leading-relaxed text-white/80">It is still being built and improved in public, one video at a time.</p>
+        <a href="/services/ai-automation/" class="btn-ember mt-8" data-magnetic>AI automation for your business</a>
+      </div>
+      <div class="chat mx-auto w-full max-w-md rounded-[2.5rem] bg-white p-6 text-ink shadow-2xl shadow-black/40">
+        <p class="border-b border-navy/10 pb-4 font-display text-lg font-bold">🤖 ARVIS <span class="ml-1 text-sm font-medium text-slate">example chat</span></p>
+        <ul class="mt-5 space-y-3">{chat.map((c) => <li class:list={['bubble w-fit max-w-[85%] rounded-3xl px-5 py-3', c.who === 'me' ? 'ml-auto rounded-br-md bg-olive text-white' : 'rounded-bl-md bg-mist']}>{c.t}</li>)}</ul>
+        <p class="typing mt-4 flex gap-1.5 fx" aria-hidden="true"><i></i><i></i><i></i></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOLLOW -->
+  <section class="container-x pt-20 lg:pt-24">
+    <h2 class="max-w-3xl text-4xl font-bold sm:text-5xl">Follow Arvis Builds</h2>
+    <ul class="mt-10 grid gap-4 sm:grid-cols-3" data-reveal="stagger">
+      {founderLinks.filter((l) => l.key !== 'linkedin').map((l) => (
+        <li><a href={l.href} rel="noopener me" target="_blank" class="follow block h-full rounded-3xl bg-mist p-7"><span class="font-display text-2xl font-bold text-navy">{l.name}</span><span class="mt-1 block font-semibold text-olive">{l.handle}</span><span class="mt-3 block text-slate">{l.note}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <FounderFaq title="Questions about Arvis" {faqs} />
+  <FounderSources items={[sources.youtube, sources.instagram, sources.linkedin]} />
+</Base>
+
+<style>
+  .filter { transition: background-color 0.25s, color 0.25s; }
+  .filter:hover { background: var(--color-olive-300); }
+  .filter[aria-pressed='true'] { background: var(--color-navy); color: #fff; }
+  .video, .follow { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.45s; }
+  .video:hover, .follow:hover { transform: translateY(-8px) rotate(-0.6deg); box-shadow: 0 34px 60px -34px rgb(19 33 58 / 0.55); }
+  .play { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .video:hover .play { transform: scale(1.25); }
+  .emoji { animation: bob 4s ease-in-out var(--d) infinite; }
+  .wave i { width: 0.4rem; border-radius: 9px 9px 0 0; background: #fff; transform-origin: bottom; animation: eq 1.1s ease-in-out var(--d) infinite alternate; }
+  .typing i { width: 0.55rem; height: 0.55rem; border-radius: 9px; background: var(--color-olive); animation: bob 1s ease-in-out infinite; }
+  .typing i:nth-child(2) { animation-delay: 0.15s; } .typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  @keyframes eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) { .emoji, .wave i, .typing i { animation: none !important; } }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  const motion = document.documentElement.classList.contains('js-motion');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-kind]')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-topic]')];
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    cards.forEach((c) => { c.hidden = b.dataset.topic !== 'All' && c.dataset.kind !== b.dataset.topic; });
+    if (motion) {
+      gsap.fromTo(cards.filter((c) => !c.hidden), { scale: 0.9, y: 24, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.5, ease: 'back.out(1.5)', stagger: 0.05, overwrite: true });
+      ScrollTrigger.refresh();
+    }
+  }));
+  if (motion) {
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.batch(cards, { start: 'top 92%', once: true, onEnter: (els) => gsap.fromTo(els, { y: 50, rotate: 2 }, { y: 0, rotate: 0, duration: 0.8, ease: 'back.out(1.4)', stagger: 0.08 }) });
+    gsap.from('.bubble', { scale: 0.6, opacity: 0, y: 20, duration: 0.5, ease: 'back.out(1.7)', stagger: 0.55, scrollTrigger: { trigger: '.chat', start: 'top 75%', once: true } });
+  }
+</script>

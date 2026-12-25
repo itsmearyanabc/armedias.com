@@ -16,6 +16,8 @@ const LOOPING_BLOCKS = [
   '.ind-icon', // industry icons
   '.route-backdrop', // CTA world routes
   '.mascot', // Ari the bird
+  '.fc', // the founder's cartoon
+  '.fx', // founder page scenes
   '.blob', // drifting glows
   '.market-map', // market card pins
   '.cover', // blog cover art

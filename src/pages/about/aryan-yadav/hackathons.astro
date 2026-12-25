@@ -1,0 +1,152 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FounderHero from '../../../components/FounderHero.astro';
+import FounderFaq from '../../../components/FounderFaq.astro';
+import FounderSources from '../../../components/FounderSources.astro';
+import { site } from '../../../data/site';
+import { founderBase, personId, crumbs, faqSchema, sources, founderChecked, type Qa } from '../../../data/founder';
+
+const path = `${founderBase}hackathons/`;
+const title = "Aryan Yadav's Hackathon Wins: 2nd and 3rd Prize in 2026";
+const description = 'Aryan Yadav won 2nd prize at the IDEAS 4.0 Ideathon (₹30,000) and 3rd place at Build with Bharat 4.0 (₹20,000) in October 2026. Event details and sources.';
+
+const wins = [
+  {
+    place: '2nd', award: '2nd Prize', event: 'IDEAS 4.0 Ideathon', prize: 30000, host: 'K.R. Mangalam University', where: 'Sohna Road, Gurugram', when: '27 to 28 October 2026', iso: '2026-10-27', end: '2026-10-28', format: 'Ideathon: teams present a solution to judges',
+    text: ['Aryan and his team won 2nd prize and ₹30,000 at the Ideathon held during IDEAS 4.0, the innovation carnival at K.R. Mangalam University.', 'The university says the two-day event brought together over 18,000 students and ran more than 25 competitions, including hackathons, robotics and the Ideathon.'],
+    source: sources.krmu, sourceNote: 'The university confirms the event and dates. The prize comes from posts by Aryan and his teammate.',
+  },
+  {
+    place: '3rd', award: '3rd Place', event: 'Build with Bharat 4.0', prize: 20000, host: 'KCC Institute of Technology and Management', where: 'Greater Noida', when: '10 to 11 October 2026', iso: '2026-10-10', end: '2026-10-11', format: '24-hour national-level hackathon',
+    text: ['Competing as Team GodComplex, Aryan and Mayank Kumar took 3rd place and ₹20,000 with ORIGINX, a system for proving that a product is genuine.', 'CodeVerse organised the hackathon with the Voyager Coding Club at KCC Institute. The organisers reported more than 4,000 registrations and over 700 students selected to compete.'],
+    source: sources.winners, sourceNote: 'The organisers list GodComplex in 3rd position in their winners post.',
+  },
+];
+
+const faqs: Qa[] = [
+  { q: 'How many hackathon prizes has Aryan Yadav won?', a: 'Two so far: 2nd prize at the IDEAS 4.0 Ideathon and 3rd place at Build with Bharat 4.0. Both were in October 2026, and the prize money was ₹50,000 in total, shared with his teams.' },
+  { q: 'What did Aryan Yadav build at Build with Bharat 4.0?', a: 'ORIGINX, a product passport system. Each product gets a QR code, and anyone who scans it can check the recorded journey of that item. The team built it in 24 hours.' },
+  { q: 'Who was on the team?', a: 'Team GodComplex at Build with Bharat 4.0 was Aryan Yadav and Mayank Kumar. Mayank also shared the Ideathon win.' },
+  { q: 'What is the difference between an ideathon and a hackathon?', a: 'At an ideathon, teams compete on the strength of an idea and how well they present it. At a hackathon, teams build a working product against the clock.' },
+];
+
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', url: `${site.url}${path}`, name: title, dateModified: founderChecked, about: { '@type': 'Person', '@id': personId, name: 'Aryan Yadav' } },
+  ...wins.map((w) => ({
+    '@context': 'https://schema.org', '@type': 'Event', name: w.event, startDate: w.iso, endDate: w.end,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', description: `${w.award} won by Aryan Yadav's team. ${w.format}.`,
+    location: { '@type': 'Place', name: w.host, address: { '@type': 'PostalAddress', addressLocality: w.where.split(', ').at(-1), addressCountry: 'IN' } },
+    organizer: { '@type': 'Organization', name: w.place === '3rd' ? 'CodeVerse and Voyager Coding Club, KCCITM' : w.host },
+  })),
+  faqSchema(faqs),
+  crumbs({ name: 'Hackathon wins', path }),
+];
+const hours = Array.from({ length: 24 }, (_, i) => i);
+---
+
+<Base {title} {description} {schema}>
+  <FounderHero
+    {path}
+    eyebrow="Awards"
+    h1="Aryan Yadav's"
+    accent="hackathon wins"
+    lead="Aryan Yadav has won prizes at two student innovation events, both in October 2026: 2nd prize at the IDEAS 4.0 Ideathon in Gurugram and 3rd place at Build with Bharat 4.0 in Greater Noida."
+    pose="trophy"
+    lines={['We did it! 🏆', 'Two prizes in one month.', '24 hours, very little sleep.', 'Thank you, Mayank!']}
+  >
+    <a href={`${founderBase}originx/`} class="btn-ember" data-magnetic>See what we built</a>
+    <a href="#wins" class="btn-ghost">Read the details</a>
+  </FounderHero>
+
+  <!-- PODIUM -->
+  <section class="fx bg-navy pt-20 text-white lg:pt-24">
+    <div class="container-x grid items-end gap-12 lg:grid-cols-2">
+      <div class="pb-6 lg:pb-24">
+        <h2 class="text-4xl font-bold text-white sm:text-5xl">Two podiums in one month</h2>
+        <p class="mt-5 max-w-md text-lg text-white/75">₹50,000 in prize money across both teams.</p>
+        <p class="mt-6 font-display text-6xl font-bold text-sun sm:text-7xl">₹<span class="prize-total">50,000</span></p>
+      </div>
+      <div class="podium grid grid-cols-2 items-end gap-3 text-center" aria-hidden="true">
+        {wins.map((w, i) => (
+          <div>
+            <svg class="medal mx-auto mb-4 w-24 sm:w-28" viewBox="0 0 100 130" style={`--d:${i * -1.2}s`}>
+              <path d="M28 0h18l8 48H40zM72 0H54l-8 48h14z" fill={i ? '#ff7a1a' : '#6b8a35'} />
+              <circle cx="50" cy="84" r="38" fill={i ? '#cd7f32' : '#c8ced9'} /><circle cx="50" cy="84" r="29" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="3" />
+              <text x="50" y="96" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="32" fill="#13213a">{i ? 3 : 2}</text>
+            </svg>
+            <div class="step origin-bottom rounded-t-3xl px-3 pt-6 text-navy" style={`height:${i ? 11 : 15}rem;background:${i ? 'var(--color-ember-300)' : 'var(--color-olive-300)'}`}>
+              <p class="font-display text-2xl font-bold sm:text-3xl">{w.award}</p>
+              <p class="mt-1 text-sm font-semibold">{w.event}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAILS -->
+  <div id="wins" class="scroll-mt-24">
+    {wins.map((w, i) => (
+      <section class="container-x grid gap-10 border-b border-navy/10 py-20 lg:grid-cols-[1.4fr_1fr] lg:py-24">
+        <div>
+          <p class="eyebrow">{w.award}</p>
+          <h2 class="mt-4 text-4xl font-bold sm:text-5xl">{w.event}</h2>
+          {w.text.map((p) => <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate">{p}</p>)}
+          {i === 1 && <a href={`${founderBase}originx/`} class="btn-primary mt-7" data-magnetic>How ORIGINX works</a>}
+          <p class="mt-7 max-w-2xl text-sm text-slate">{w.sourceNote} <a class="font-semibold text-olive underline underline-offset-4" href={w.source.href} target="_blank" rel="noopener">Read the source</a></p>
+        </div>
+        <dl class="self-start rounded-[2rem] bg-mist p-8" data-reveal="up">
+          {[['When', w.when], ['Where', `${w.host}, ${w.where}`], ['Format', w.format], ['Prize', `₹${w.prize.toLocaleString('en-IN')}, shared by the team`]].map(([t, d]) => (
+            <div class="border-b border-navy/10 py-4 first:pt-0 last:border-0 last:pb-0"><dt class="text-sm font-semibold text-olive">{t}</dt><dd class="mt-1 font-display text-lg font-bold text-navy">{d}</dd></div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+
+  <!-- 24 HOURS -->
+  <section class="container-x grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-28">
+    <div class="fx mx-auto w-full max-w-sm" aria-hidden="true">
+      <svg viewBox="0 0 300 300" class="clock w-full">
+        <circle cx="150" cy="150" r="140" fill="#f4f6ef" />
+        {hours.map((h) => <rect class="tick" x="146" y="18" width="8" height="26" rx="4" fill="#ff7a1a" transform={`rotate(${h * 15} 150 150)`} />)}
+        <path class="hand hand--h" d="M150 150V92" stroke="#13213a" stroke-width="10" stroke-linecap="round" /><path class="hand hand--m" d="M150 150V62" stroke="#556b2f" stroke-width="6" stroke-linecap="round" />
+        <circle cx="150" cy="150" r="10" fill="#13213a" />
+        <text x="150" y="222" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="30" fill="#13213a">24 hours</text>
+      </svg>
+    </div>
+    <div>
+      <h2 class="text-4xl font-bold sm:text-5xl">Why hackathons matter to clients</h2>
+      <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate">A hackathon tests the same things a client project does: understand the problem, choose what to leave out, and finish something that works by a fixed time.</p>
+      <p class="mt-4 max-w-xl text-lg leading-relaxed text-slate">If you want a first version of your own idea built and tested, that is the kind of project AR Medias takes on.</p>
+      <a href="/services/custom-software-development/" class="btn-primary mt-8" data-magnetic>Custom software at AR Medias</a>
+    </div>
+  </section>
+
+  <FounderFaq title="Questions about these wins" {faqs} />
+  <FounderSources items={[sources.winners, sources.unstop, sources.krmu, sources.linkedin]} />
+</Base>
+
+<style>
+  .medal { transform-origin: 50% 0; animation: swing 3.4s ease-in-out var(--d) infinite; }
+  @keyframes swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  .hand { transform-box: view-box; transform-origin: 150px 150px; animation: turn 48s linear infinite; }
+  .hand--m { animation-duration: 4s; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .medal, .hand { animation: none !important; } }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  if (document.documentElement.classList.contains('js-motion')) {
+    gsap.registerPlugin(ScrollTrigger);
+    const t = { trigger: '.podium', start: 'top 82%', once: true };
+    gsap.from('.step', { scaleY: 0, duration: 0.9, ease: 'back.out(1.5)', stagger: 0.2, scrollTrigger: t });
+    gsap.from('.medal', { y: -160, opacity: 0, duration: 1, ease: 'bounce.out', stagger: 0.2, delay: 0.5, scrollTrigger: t });
+    const total = document.querySelector<HTMLElement>('.prize-total')!;
+    const n = { v: 0 };
+    gsap.to(n, { v: 50000, duration: 1.8, ease: 'power2.out', scrollTrigger: { trigger: total, start: 'top 92%', once: true }, onUpdate: () => { total.textContent = Math.round(n.v).toLocaleString('en-IN'); } });
+    gsap.from('.tick', { opacity: 0.12, stagger: 0.06, duration: 0.3, scrollTrigger: { trigger: '.clock', start: 'top 80%', once: true } });
+  }
+</script>

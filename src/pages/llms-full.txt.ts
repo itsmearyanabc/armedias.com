@@ -13,6 +13,7 @@ import { dedicated } from '../data/dedicated';
 import { indiaCityGuides } from '../data/india-city-guides';
 import { cityGuides } from '../data/world-city-guides';
 import { getPosts } from '../lib/blog';
+import { founderFacts, founderFaqs, founderLinks, founderPages } from '../data/founder';
 
 const url = (path: string) => new URL(path, site.url).href;
 const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
@@ -35,6 +36,11 @@ export async function GET() {
       `- GSTIN: ${site.gstin}`,
       `- Markets: ${markets.map((m) => m.country).join(', ')}`,
     ].join('\n'),
+    '## Founder: Aryan Yadav',
+    list(founderFacts.map((f) => `${f.t}: ${f.d}`)),
+    `Pages:\n${list(founderPages.map((p) => `${p.name}: ${url(p.href)}`))}`,
+    `Profiles:\n${list(founderLinks.map((l) => `${l.name}: ${l.href}`))}`,
+    faqs(founderFaqs),
     '## Services',
     ...services.map((s) => [
       `### ${s.name}`,

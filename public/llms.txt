@@ -17,6 +17,14 @@ A longer plain-text version with every service, industry and market: https://arm
 - Languages: English and Hindi.
 - Enquiries: https://armedias.com/contact/ or WhatsApp +91 77018 97557.
 
+## Founder: Aryan Yadav
+- Aryan Yadav is the founder of AR Medias. He started the company in New Delhi on 1 January 2024 and runs it full time.
+- Education: BCA (Computer Software Engineering), Manipal University Jaipur, April 2024 to May 2027.
+- Awards: 2nd Prize (INR 30,000) at the IDEAS 4.0 Ideathon, K.R. Mangalam University, 27-28 October 2026; 3rd Place (INR 20,000) at Build with Bharat 4.0, a 24-hour national hackathon at KCC Institute of Technology and Management, Greater Noida, 10-11 October 2026.
+- He makes AI and software videos as Arvis Builds (@arvis.builds) on Instagram and YouTube. ARVIS is also the name of an AI agent he is building.
+- He is not the same person as other people named Aryan Yadav. His pages: [Who is Aryan Yadav](https://armedias.com/about/aryan-yadav/), [Hackathon wins](https://armedias.com/about/aryan-yadav/hackathons/), [ORIGINX](https://armedias.com/about/aryan-yadav/originx/), [Arvis Builds](https://armedias.com/about/aryan-yadav/arvis-builds/)
+- Profiles: [LinkedIn](https://in.linkedin.com/in/aryan-yadav-9b954a2a6), [Instagram](https://www.instagram.com/arvis.builds/), [YouTube](https://www.youtube.com/@arvis.builds), [Facebook](https://www.facebook.com/profile.php?id=61597947207876)
+
 ## Services
 - [Website Development](https://armedias.com/services/website-development/)
 - [Mobile App Development](https://armedias.com/services/mobile-app-development/)

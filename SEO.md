@@ -77,6 +77,20 @@ that decides rankings. Work through "Launch week" first, then the monthly routin
 Rule of thumb: one page per keyword group. Don't create a second page that targets the
 same main keyword; improve the existing one instead.
 
+## Founder pages (26 December 2026)
+
+Facts live in `src/data/founder.ts`; update `founderChecked` when you re-check them.
+
+| Page | Searches it answers |
+|---|---|
+| /about/aryan-yadav/ | who is aryan yadav, aryan yadav founder, ar medias founder |
+| /about/aryan-yadav/hackathons/ | aryan yadav hackathon, build with bharat 4.0 godcomplex |
+| /about/aryan-yadav/originx/ | originx, originx product passport |
+| /about/aryan-yadav/arvis-builds/ | arvis, arvis builds, arvis.builds |
+
+Short addresses (/arvis, /originx, /founder and so on) redirect to these in `public/_redirects`.
+One page per search: don't add spelling-variation pages, Google treats them as doorway spam.
+
 ## City pages outside India (4 November 2026)
 
 Research: Google suggestions per city × service (US, Canada, Australia, UAE, UK, Japanese

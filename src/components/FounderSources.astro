@@ -1,0 +1,16 @@
+---
+import { founderChecked } from '../data/founder';
+interface Props { items: { label: string; href: string }[] }
+const { items } = Astro.props;
+const date = new Date(founderChecked).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<section class="container-x pb-20" aria-labelledby="sources-heading">
+  <div class="border-t border-navy/10 pt-8 text-sm text-slate">
+    <h2 id="sources-heading" class="text-base font-bold" data-no-split>Sources</h2>
+    <p class="mt-2">Facts on this page were last checked on <time datetime={founderChecked}>{date}</time>.</p>
+    <ul class="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+      {items.map((s) => <li><a class="font-medium text-olive underline underline-offset-4 hover:text-navy" href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
+    </ul>
+  </div>
+</section>
