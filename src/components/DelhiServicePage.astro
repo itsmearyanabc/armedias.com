@@ -1,6 +1,7 @@
 ---
 // One of the six original Delhi service pages (src/data/delhi.ts).
 import Base from '../layouts/Base.astro';
+import QuickLead from './QuickLead.astro';
 import Skyline from './skylines/Skyline.astro';
 import WorkingStyle from './WorkingStyle.astro';
 import ProjectCta from './ProjectCta.astro';
@@ -69,13 +70,15 @@ const schema = [
         <h1 class="mt-4 text-4xl font-bold leading-[1.05] sm:text-5xl xl:text-6xl" data-hero>{d.h1}</h1>
         <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate" data-hero>{d.lead}</p>
         <div class="mt-9 flex flex-wrap gap-3" data-hero>
-          <a href="/contact/" class="btn-primary" data-magnetic>Book a free call</a>
+          <a href="#quote" class="btn-primary" data-magnetic>Get a free quote</a>
           <a href={site.whatsapp} class="btn-ghost" rel="noopener" target="_blank">WhatsApp us</a>
         </div>
       </div>
       <Skyline slug="india" tz="Asia/Kolkata" city="New Delhi" />
     </div>
   </section>
+
+  <QuickLead service={s.name} what={`your ${inSentence} project`} />
 
   <!-- WHO IT'S FOR -->
   <section class="border-y border-navy/8 bg-mist/60 py-10">

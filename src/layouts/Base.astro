@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ContactSection from '../components/ContactSection.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import MobileCtaBar from '../components/MobileCtaBar.astro';
 import { site, markets, maps } from '../data/site';
 import { ogPathFor } from '../lib/og';
 // The two font files every page needs first; preloading them avoids a visible font swap
@@ -133,6 +134,7 @@ const jsonLd = [organization, website, ...schema];
     </main>
     <Footer />
     <WhatsAppButton />
+    {!hideContact && <MobileCtaBar />}
     {site.gaMeasurementId && import.meta.env.PROD && (
       <script is:inline define:vars={{ gaId: site.gaMeasurementId }}>
         // Google Analytics 4. The page view is queued at once, but the library (about 150 KB
@@ -173,6 +175,14 @@ const jsonLd = [organization, website, ...schema];
       import { pauseOffscreenLoops } from '../scripts/offscreen';
       initMotion();
       pauseOffscreenLoops();
+
+      // On service, price, industry and city pages the WhatsApp chat opens with the page's topic
+      // filled in, so the enquiry says what it is about. Elsewhere the admin message applies.
+      const topic = document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim();
+      if (topic && document.documentElement.lang === 'en' && /^\/(services|locations|pricing|industries)\/.+/.test(location.pathname)) {
+        const text = encodeURIComponent(`Hi AR Medias, I'm on your page "${topic.slice(0, 120)}" and I'd like to discuss a project.`);
+        document.querySelectorAll('a[href="/api/whatsapp/"]').forEach((a) => a.setAttribute('href', `/api/whatsapp/?text=${text}`));
+      }
 
       // Cookieless pageview beacon for the admin dashboard (see src/server/analytics.ts)
       if (import.meta.env.PROD) {

@@ -1,0 +1,40 @@
+---
+// Three-field enquiry strip under the hero of India location pages. It posts to the same
+// endpoint as the full form, so leads arrive in Telegram, /admin/ and the Google Sheet.
+import { site } from '../data/site';
+interface Props { service: string; what?: string }
+const { service, what = 'your project' } = Astro.props;
+---
+
+<section id="quote" class="container-x relative z-10 scroll-mt-28 pb-14" aria-labelledby="quote-heading">
+  <div class="relative">
+    <form data-ajax-form action="/api/contact/" method="post" novalidate class="relative rounded-[2rem] bg-white p-6 shadow-2xl shadow-navy/10 ring-1 ring-navy/8 sm:p-8">
+      <h2 id="quote-heading" class="text-2xl font-bold sm:text-3xl" data-no-split>Get a free quote for {what}</h2>
+      <p class="mt-2 text-slate">Three quick details. We'll call or WhatsApp you within one business day.</p>
+      <input type="hidden" name="service" value={service} />
+      <input type="hidden" name="country" value="India" />
+      <div class="mt-6 grid items-end gap-4 lg:grid-cols-[1fr_1fr_1.7fr_auto]">
+        <label class="field"><span>Your name</span><input name="name" required autocomplete="name" maxlength="100" /></label>
+        <label class="field"><span>Phone or WhatsApp</span><input name="phone" type="tel" inputmode="tel" required autocomplete="tel" minlength="8" maxlength="30" pattern="[+0-9 \(\).\-]+" /></label>
+        <label class="field"><span>What do you need?</span><input name="message" required maxlength="500" /></label>
+        <button type="submit" class="btn-ember w-full justify-center py-4 disabled:opacity-60"><span data-label>Get my free quote</span></button>
+      </div>
+      <label class="absolute -left-[9999px]" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <p data-form-error role="alert" class="mt-4 hidden rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700"></p>
+      <noscript><p class="mt-4 text-sm">This form needs JavaScript. Call <a href={`tel:${site.phoneE164}`} class="underline">{site.phone}</a> instead.</p></noscript>
+      <p class="mt-4 text-sm text-slate">We only use your details to reply. <a href="/privacy-policy/" class="font-semibold text-olive hover:underline">Privacy policy</a></p>
+    </form>
+    <div data-form-success hidden role="status" class="absolute inset-0 grid place-items-center overflow-hidden rounded-[2rem] bg-navy p-6 text-center text-white">
+      <div>
+        <p class="font-display text-3xl font-bold text-white">Got it, thank you!</p>
+        <p class="mt-2 text-white/80">We'll contact you within one business day.</p>
+        <a href={site.whatsapp} class="btn-ember mt-5" rel="noopener" target="_blank">Chat on WhatsApp now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initForms } from '../scripts/forms';
+  initForms();
+</script>

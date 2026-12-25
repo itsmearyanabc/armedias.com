@@ -3,9 +3,15 @@
 // so it handles any number of instances on a page.
 import { site } from '../data/site';
 import { budgets, countryChoices, serviceChoices } from '../data/form-options';
+import { markets } from '../data/site';
+import { services } from '../data/services';
 
 interface Props { title?: string }
 const { title = 'Get a free quote' } = Astro.props;
+// Service and country pages already say what the visitor wants, so those choices start filled in
+const [section, slug] = Astro.url.pathname.split('/').filter(Boolean);
+const knownService = section === 'services' ? services.find((s) => s.slug === slug)?.name : undefined;
+const knownCountry = section === 'locations' ? (slug === 'delhi' ? 'India' : markets.find((m) => m.slug === slug)?.country) : undefined;
 ---
 
 <div class="relative">
@@ -34,7 +40,7 @@ const { title = 'Get a free quote' } = Astro.props;
         <span>Service *</span>
         <select name="service" required data-other="service_other">
           <option value="">Choose a service</option>
-          {serviceChoices.filter((s) => s !== 'Not sure yet').map((s) => <option>{s}</option>)}
+          {serviceChoices.filter((s) => s !== 'Not sure yet').map((s) => <option selected={s === knownService}>{s}</option>)}
           <option value="Other">Other (write your own)</option>
           <option>Not sure yet</option>
         </select>
@@ -48,7 +54,7 @@ const { title = 'Get a free quote' } = Astro.props;
         <span>Country *</span>
         <select name="country" required>
           <option value="">Choose a country</option>
-          {countryChoices.map((c) => <option>{c}</option>)}
+          {countryChoices.map((c) => <option selected={c === knownCountry}>{c}</option>)}
         </select>
       </label>
       <label class="field sm:col-span-2">

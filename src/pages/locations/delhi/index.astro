@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import QuickLead from '../../../components/QuickLead.astro';
 import Skyline from '../../../components/skylines/Skyline.astro';
 import WorkingStyle from '../../../components/WorkingStyle.astro';
 import ProjectCta from '../../../components/ProjectCta.astro';
@@ -63,13 +64,15 @@ const schema = [
         <h1 class="mt-4 text-4xl font-bold leading-[1.05] sm:text-5xl xl:text-6xl" data-hero>IT and software company in Delhi</h1>
         <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate" data-hero>We build websites, mobile apps, CRM and ERP software and AI automation for businesses across Delhi NCR, from our office in Kirti Nagar. Meet us in person or on Google Meet, see progress in regular update meetings, and get a fixed quote in INR.</p>
         <div class="mt-9 flex flex-wrap gap-3" data-hero>
-          <a href="/contact/" class="btn-primary" data-magnetic>Book a free call</a>
+          <a href="#quote" class="btn-primary" data-magnetic>Get a free quote</a>
           <a href={maps.directions} class="btn-ghost" rel="noopener" target="_blank">Get directions</a>
         </div>
       </div>
       <Skyline slug="india" tz="Asia/Kolkata" city="New Delhi" />
     </div>
   </section>
+
+  <QuickLead service="Not sure yet" />
 
   <!-- SERVICES IN DELHI -->
   <section class="bg-mist/60 py-24 lg:py-28">

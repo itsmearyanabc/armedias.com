@@ -2,6 +2,7 @@
 // Delhi NCR page template. Content lives in src/data/ncr*.ts. Same look as the Dubai pages
 // (GlowBackdrop, Scribble, logo wall), with the Delhi office and in-person meetings up front.
 import Base from '../layouts/Base.astro';
+import QuickLead from './QuickLead.astro';
 import GlowBackdrop from './GlowBackdrop.astro';
 import Scribble from './Scribble.astro';
 import Skyline from './skylines/Skyline.astro';
@@ -70,13 +71,15 @@ const schema = [
         </h1>
         <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate" data-hero>{p.answer}</p>
         <div class="mt-9 flex flex-wrap gap-3" data-hero>
-          <a href="/contact/" class="btn-primary" data-magnetic>Book a free call</a>
+          <a href="#quote" class="btn-primary" data-magnetic>Get a free quote</a>
           <a href={site.whatsapp} class="btn-ghost" rel="noopener" target="_blank">WhatsApp us</a>
         </div>
       </div>
       <Skyline slug="india" tz="Asia/Kolkata" city={city.name} />
     </div>
   </section>
+
+  <QuickLead service={s.name} />
 
   <section class="py-20 lg:py-24">
     <div class="container-x">

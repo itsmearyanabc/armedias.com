@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import QuickLead from '../../../components/QuickLead.astro';
 import MarketMap from '../../../components/MarketMap.astro';
 import WorkingStyle from '../../../components/WorkingStyle.astro';
 import ProjectCta from '../../../components/ProjectCta.astro';
@@ -70,7 +71,7 @@ const schema = [
         <h1 class="mt-4 text-4xl font-bold leading-[1.05] sm:text-5xl xl:text-6xl" data-hero>{c.h1}</h1>
         <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate" data-hero>{c.lead}</p>
         <div class="mt-9 flex flex-wrap gap-3" data-hero>
-          <a href="/contact/" class="btn-primary" data-magnetic>Book a free call</a>
+          <a href="#quote" class="btn-primary" data-magnetic>Get a free quote</a>
           <a href={site.whatsapp} class="btn-ghost" rel="noopener" target="_blank">WhatsApp us</a>
         </div>
       </div>
@@ -83,6 +84,8 @@ const schema = [
       </figure>
     </div>
   </section>
+
+  <QuickLead service="Not sure yet" />
 
   <!-- WHO WE HELP -->
   <section class="border-y border-navy/8 bg-mist/60 py-10">
