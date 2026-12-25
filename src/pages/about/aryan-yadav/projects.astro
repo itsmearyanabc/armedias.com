@@ -1,0 +1,240 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProjectScene from '../../../components/ProjectScene.astro';
+import FounderFaq from '../../../components/FounderFaq.astro';
+import FounderSources from '../../../components/FounderSources.astro';
+import { site } from '../../../data/site';
+import { founderBase, founderPages, personId, crumbs, faqSchema, sources, founderChecked, showcase, otherWork, type Qa } from '../../../data/founder';
+
+const path = `${founderBase}projects/`;
+const title = "Aryan Yadav's Projects and GitHub Portfolio";
+const description = 'Eight projects by Aryan Yadav, founder of AR Medias: ORIGINX, ElectraLens, HexRun, AI calling, GST billing and more, with source code on GitHub.';
+const github = sources.githubProfile.href;
+const tech = ['TypeScript', 'Python', 'C++', 'Dart', 'Solidity', 'PostgreSQL', 'Next.js', 'React', 'Flutter', 'Fastify', 'Prisma', 'Firebase', 'Supabase'];
+const faqs: Qa[] = [
+  { q: "What is Aryan Yadav's GitHub?", a: 'His GitHub username is itsmearyanabc. The profile holds the source code for projects such as ORIGINX, ElectraLens, HexRun and an attendance and payroll system.' },
+  { q: 'Which programming languages does Aryan Yadav use?', a: 'Mostly TypeScript and Python. His projects also use C++ for a desktop research tool, Dart for a Flutter app and Solidity for blockchain records.' },
+  { q: 'Can I reuse the code?', a: 'ElectraLens is under the Apache 2.0 licence, so you can. The other projects do not carry an open licence, so please ask Aryan first.' },
+  { q: 'Can he build something like this for my business?', a: 'Yes. AR Medias, the company Aryan founded, builds websites, apps, CRM and ERP systems and AI automation. The first call is free.' },
+];
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', url: `${site.url}${path}`, name: title, description, dateModified: founderChecked, about: { '@type': 'Person', '@id': personId, name: 'Aryan Yadav', sameAs: github },
+    mainEntity: { '@type': 'ItemList', numberOfItems: showcase.length, itemListElement: showcase.map((p, i) => ({
+      '@type': 'ListItem', position: i + 1,
+      item: { '@type': p.code ? 'SoftwareSourceCode' : 'WebApplication', name: p.name, description: p.d, ...(p.code ? { codeRepository: p.code, programmingLanguage: p.langs } : { applicationCategory: 'BusinessApplication' }), url: p.live ?? p.code, [p.code ? 'author' : 'creator']: { '@id': personId } },
+    })) },
+  },
+  faqSchema(faqs),
+  crumbs({ name: 'Projects', path }),
+];
+---
+
+<Base {title} {description} {schema}>
+  <!-- HERO -->
+  <section class="hero-dark relative isolate overflow-hidden bg-navy pb-16 pt-28 text-white lg:pt-36">
+    <canvas data-river aria-hidden="true" class="absolute inset-0 -z-10 size-full"></canvas>
+    <div class="container-x grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
+      <div>
+        <nav aria-label="Breadcrumb" class="text-sm text-white/70" data-up><a href="/" class="hover:text-white">Home</a> / <a href="/about/" class="hover:text-white">About</a> / <a href={founderBase} class="hover:text-white">Aryan Yadav</a> / <span>Projects</span></nav>
+        <h1 class="mt-6 text-5xl font-bold leading-[1.03] text-white sm:text-6xl xl:text-7xl" data-up>Aryan Yadav's <span class="text-ember">projects</span></h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/85" data-up>Aryan Yadav builds software that solves everyday problems: spotting fake products, paying staff correctly, answering the phone. Here are eight projects, with the code on GitHub for seven of them.</p>
+        <div class="mt-8 flex flex-wrap gap-3" data-up>
+          <a href="#showcase" class="btn-ember" data-magnetic>See the projects</a>
+          <a href={github} class="btn border-2 border-white/40 text-white hover:border-white" target="_blank" rel="noopener me">Open GitHub</a>
+        </div>
+      </div>
+      <div class="term w-full max-w-lg justify-self-center overflow-hidden rounded-3xl bg-[#0a1324] font-mono text-sm ring-1 ring-white/15 sm:text-base" aria-hidden="true">
+        <p class="flex gap-2 border-b border-white/10 px-5 py-3.5"><i class="size-3 rounded-full bg-ember"></i><i class="size-3 rounded-full bg-sun"></i><i class="size-3 rounded-full bg-olive-300"></i></p>
+        <div class="space-y-1.5 px-5 py-5">
+          <p class="ln text-olive-300" style="--n:0">$ ls projects</p>
+          {showcase.map((p, i) => <p class="ln" style={`--n:${i + 1}`}><span class="text-sun">{String(i + 1).padStart(2, '0')}</span>&nbsp; {p.name}</p>)}
+          <p class="ln text-olive-300" style="--n:9">$ build next<span class="caret">▍</span></p>
+        </div>
+      </div>
+    </div>
+    <nav aria-label="About Aryan Yadav" class="container-x mt-12">
+      <ul class="flex flex-wrap gap-2.5">
+        {founderPages.map((p) => <li><a href={p.href} aria-current={p.href === path ? 'page' : undefined} class="inline-block rounded-full bg-white/10 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white hover:text-navy aria-[current=page]:bg-ember aria-[current=page]:text-navy">{p.name}</a></li>)}
+      </ul>
+    </nav>
+  </section>
+
+  <!-- SHOWCASE: slides sideways on large screens, stacks on phones and without motion -->
+  <section id="showcase" class="reel overflow-hidden" aria-labelledby="reel-heading">
+    <div class="container-x flex items-end justify-between gap-6 pb-8 pt-20 lg:pb-6 lg:pt-24" data-reel-head>
+      <h2 id="reel-heading" class="text-4xl font-bold sm:text-5xl">Eight things he has built</h2>
+      <p class="reel-count hidden font-display text-3xl font-bold text-olive" aria-hidden="true"><span data-reel-now>1</span> / {showcase.length}</p>
+    </div>
+    <ul class="reel-track container-x grid gap-6 pb-20" data-reel-track>
+      {showcase.map((p) => (
+        <li class:list={['panel grid overflow-hidden rounded-[2.5rem] lg:grid-cols-2', p.dark ? 'text-white' : 'text-navy']} style={`background:${p.bg}`}>
+          <div class="flex flex-col justify-center p-7 sm:p-10 xl:p-14">
+            <p class="font-semibold">{p.kind}</p>
+            <h3 class:list={['mt-2 text-4xl font-bold leading-tight xl:text-6xl', p.dark ? 'text-white' : 'text-navy']}>{p.name}</h3>
+            <p class="mt-4 max-w-md text-lg leading-relaxed">{p.d}</p>
+            <p class="mt-3 max-w-md font-medium">{p.note}.</p>
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Built with">{p.tech.map((t) => <li class:list={['rounded-full px-3.5 py-1 text-sm font-semibold', p.dark ? 'bg-white/15' : 'bg-white/60']}>{t}</li>)}</ul>
+            <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 font-semibold">
+              {p.live && <a href={p.live} target="_blank" rel="noopener" class:list={['btn', p.dark ? 'bg-white text-navy' : 'bg-navy text-white']} aria-label={`Open ${p.name}`}>Open it live</a>}
+              {p.code && <a href={p.code} target="_blank" rel="noopener" class:list={p.live ? ['link'] : ['btn', p.dark ? 'bg-white text-navy' : 'bg-navy text-white']} aria-label={`${p.name} code on GitHub`}>View the code</a>}
+              {p.more && <a href={p.more.href} class="link">{p.more.label}</a>}
+            </div>
+          </div>
+          <div class="panel-art grid place-items-center p-6 lg:p-8"><ProjectScene scene={p.scene} /></div>
+        </li>
+      ))}
+    </ul>
+    <div class="reel-bar mx-auto hidden h-1.5 w-64 overflow-hidden rounded-full bg-navy/10" aria-hidden="true"><span class="block size-full origin-left bg-ember" data-reel-bar></span></div>
+  </section>
+
+  <!-- TECH -->
+  <div class="overflow-hidden bg-navy py-6" aria-hidden="true">
+    {[0, 1].map((row) => (
+      <div class:list={['marquee', row && 'mt-3']} style={`--speed:${row ? 46 : 38}s`} data-reverse={row ? '' : undefined}>
+        {[0, 1].map(() => <div class="marquee__track">{(row ? [...tech].reverse() : tech).map((t) => <span class:list={['whitespace-nowrap font-display text-3xl font-bold sm:text-5xl', row ? 'text-white/25' : 'text-white']}>{t}</span>)}</div>)}
+      </div>
+    ))}
+  </div>
+
+  <!-- OTHER WORK -->
+  <section class="overflow-x-clip py-20 lg:py-28"><div class="container-x">
+    <h2 class="text-4xl font-bold sm:text-5xl">Client work and more</h2>
+    <p class="mt-5 max-w-2xl text-lg text-slate">Projects from AR Medias, plus the agent Aryan is building for his own company.</p>
+    <ul class="mt-10 border-t-2 border-navy">
+      {otherWork.map((w) => (
+        <li class="border-b border-navy/15"><a href={w.href} class="work-row group relative grid gap-1 overflow-hidden py-6 sm:grid-cols-[1fr_1.3fr_auto] sm:items-center sm:gap-8">
+          <span class="font-display text-2xl font-bold sm:text-4xl">{w.name}</span><span class="text-lg">{w.d}</span><span aria-hidden="true" class="hidden text-3xl transition-transform duration-500 group-hover:translate-x-2 sm:block">→</span>
+        </a></li>
+      ))}
+    </ul>
+  </div></section>
+
+  <!-- GITHUB -->
+  <section class="container-x">
+    <div class="gh relative isolate overflow-hidden rounded-[2.5rem] bg-olive px-7 py-14 text-white sm:px-14 lg:py-20">
+      <svg viewBox="0 0 1200 300" preserveAspectRatio="none" class="absolute inset-0 -z-10 size-full opacity-50" aria-hidden="true">
+        <path class="branch" pathLength="100" d="M0 210H1200" stroke="#a9c46c" stroke-width="5" fill="none" /><path class="branch" pathLength="100" d="M120 210C220 210 220 90 340 90H700C820 90 820 210 920 210" stroke="#ffc93c" stroke-width="5" fill="none" /><path class="branch" pathLength="100" d="M420 210C500 210 510 268 600 268H940C1020 268 1030 210 1110 210" stroke="#ff7a1a" stroke-width="5" fill="none" />
+      </svg>
+      <h2 class="max-w-2xl text-4xl font-bold text-white sm:text-5xl">Read the code yourself</h2>
+      <p class="mt-5 max-w-xl text-lg">Every project marked "View the code" is public. Follow along on GitHub as new ones appear.</p>
+      <a href={github} class="btn-ember mt-8" target="_blank" rel="noopener me" data-magnetic>github.com/itsmearyanabc</a>
+    </div>
+  </section>
+
+  <FounderFaq title="Questions about his work" {faqs} />
+  <FounderSources items={[sources.githubProfile, { label: 'ElectraLens', href: 'https://electralens.vercel.app' }, { label: 'AR Medias CRM', href: 'https://crm.armedias.com' }]} />
+</Base>
+
+<style>
+  .link { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+  .link:hover { text-decoration-thickness: 4px; }
+  .ln { white-space: nowrap; }
+  :global(.js-motion) .ln { animation: type 0.45s steps(22) calc(0.35s + var(--n) * 0.28s) backwards; }
+  @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .caret { animation: caret 1s steps(1) infinite; } @keyframes caret { 50% { opacity: 0; } }
+  .work-row { transition: padding 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.3s; }
+  .work-row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-ember); transform: scaleY(0); transform-origin: bottom; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .work-row { isolation: isolate; }
+  .work-row:hover, .work-row:focus-visible { padding-inline: 1.5rem; color: var(--color-navy); }
+  .work-row:hover::before, .work-row:focus-visible::before { transform: scaleY(1); }
+  .branch { stroke-dasharray: 100; }
+  /* Sideways mode, switched on by the script below */
+  .reel.is-side { height: 100svh; min-height: 40rem; display: flex; flex-direction: column; }
+  .reel.is-side .reel-count, .reel.is-side .reel-bar { display: block; }
+  .reel.is-side [data-reel-head] { padding-top: 6.25rem; padding-bottom: 1.25rem; }
+  .reel.is-side .reel-track { flex: 1; min-height: 0; display: flex; gap: 2.5rem; width: max-content; max-width: none; margin: 0; padding: 0 max(2rem, calc((100vw - 80rem) / 2 + 2rem)) 1.5rem; will-change: transform; }
+  .reel.is-side .panel { width: min(76vw, 74rem); height: 100%; flex: none; }
+  .reel.is-side .panel-art { min-height: 0; }
+  .reel.is-side .reel-bar { margin-bottom: 1.75rem; flex: none; }
+  @media (prefers-reduced-motion: reduce) { .ln, .caret { animation: none !important; } }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  const motion = document.documentElement.classList.contains('js-motion');
+
+  // Hero background: threads of light that drift and lean away from the pointer
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-river]')!;
+  const ctx = canvas.getContext('2d')!;
+  const tones = ['#ff7a1a', '#a9c46c', '#ffc93c', '#5b77aa'];
+  let w = 0, h = 0, px = -999, py = -999, tx = -999, ty = -999, shown = true, frame = 0;
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 1.5);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  };
+  const draw = (t: number) => {
+    ctx.clearRect(0, 0, w, h);
+    px += (tx - px) * 0.08; py += (ty - py) * 0.08;
+    const lines = w < 700 ? 9 : 16, step = w < 700 ? 22 : 26;
+    for (let i = 0; i < lines; i++) {
+      const base = h * (0.08 + (i / lines) * 0.92);
+      const y = (x: number) => {
+        const v = base + Math.sin(x * 0.0042 + t * 0.00028 + i * 0.55) * 34 + Math.sin(x * 0.0017 - t * 0.0002 + i) * 46;
+        const near = Math.exp(-((x - px) ** 2 + (v - py) ** 2) / 16000);
+        return v + Math.sign(v - py || 1) * near * 54;
+      };
+      ctx.beginPath();
+      for (let x = -20; x <= w + step; x += step) x < 0 ? ctx.moveTo(x, y(x)) : ctx.lineTo(x, y(x));
+      ctx.strokeStyle = tones[i % 4]; ctx.globalAlpha = 0.2; ctx.lineWidth = 1.4; ctx.stroke();
+      const x = ((t * (0.035 + (i % 5) * 0.012) + i * 173) % (w + 80)) - 40;
+      ctx.beginPath(); ctx.arc(x, y(x), 3.4, 0, 7); ctx.globalAlpha = 0.85; ctx.fillStyle = tones[i % 4]; ctx.fill();
+    }
+  };
+  const loop = (t: number) => { frame = 0; if (!shown || document.hidden) return; draw(t); frame = requestAnimationFrame(loop); };
+  const wake = () => { if (motion && !frame) frame = requestAnimationFrame(loop); };
+  size(); draw(0);
+  new ResizeObserver(() => { size(); draw(performance.now()); }).observe(canvas);
+  if (motion) {
+    new IntersectionObserver(([e]) => { shown = e.isIntersecting; if (shown) wake(); }).observe(canvas);
+    document.addEventListener('visibilitychange', wake);
+    canvas.parentElement!.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (px < -900) { px = tx; py = ty; } }, { passive: true });
+    canvas.parentElement!.addEventListener('pointerleave', () => { tx = ty = -999; });
+    wake();
+
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.from('[data-up]', { y: 28, duration: 0.9, ease: 'power3.out', stagger: 0.08 });
+    gsap.from('.term', { y: 60, rotate: 3, duration: 1.1, ease: 'back.out(1.5)' });
+
+    const reel = document.querySelector<HTMLElement>('.reel')!;
+    const track = reel.querySelector<HTMLElement>('[data-reel-track]')!;
+    const panels = gsap.utils.toArray<HTMLElement>('.panel');
+    const now = reel.querySelector<HTMLElement>('[data-reel-now]')!;
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (min-height: 660px)', () => {
+      reel.classList.add('is-side');
+      const travel = () => track.scrollWidth - innerWidth;
+      const slide = gsap.to(track, {
+        x: () => -travel(), ease: 'none',
+        scrollTrigger: {
+          trigger: reel, start: 'top top', end: () => `+=${travel()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
+          onUpdate: (s) => { const n = String(Math.min(panels.length, Math.round(s.progress * (panels.length - 1)) + 1)); if (now.textContent !== n) now.textContent = n; },
+        },
+      });
+      gsap.fromTo('[data-reel-bar]', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: reel, start: 'top top', end: () => `+=${travel()}`, scrub: 0.8, invalidateOnRefresh: true } });
+      // Artwork glides at its own pace and each panel straightens as it arrives
+      panels.forEach((p, i) => {
+        gsap.fromTo(p.querySelector('.panel-art'), { xPercent: 18, scale: 0.84 }, { xPercent: -6, scale: 1.04, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true } });
+        if (i) gsap.fromTo(p, { rotate: 3, y: 34 }, { rotate: 0, y: 0, ease: 'power1.out', scrollTrigger: { trigger: p, containerAnimation: slide, start: 'left right', end: 'left 45%', scrub: true } });
+      });
+      // Keyboard users: focusing a link brings its panel into view
+      const focus = (e: FocusEvent) => {
+        const i = panels.findIndex((p) => p.contains(e.target as Node));
+        if (i < 0 || !(e.target as HTMLElement).matches(':focus-visible')) return;
+        reel.scrollLeft = 0;
+        const s = slide.scrollTrigger!;
+        scrollTo({ top: s.start + (i / (panels.length - 1)) * (s.end - s.start) });
+      };
+      track.addEventListener('focusin', focus);
+      return () => { reel.classList.remove('is-side'); track.removeEventListener('focusin', focus); };
+    });
+    mm.add('(max-width: 1023px), (max-height: 659px)', () => {
+      panels.forEach((p) => gsap.from(p, { y: 70, scale: 0.94, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 92%', once: true } }));
+    });
+    gsap.fromTo('.branch', { strokeDashoffset: 100 }, { strokeDashoffset: 0, ease: 'none', stagger: 0.15, scrollTrigger: { trigger: '.gh', start: 'top 85%', end: 'bottom 70%', scrub: 0.8 } });
+    gsap.utils.toArray<HTMLElement>('.work-row').forEach((el, i) => gsap.from(el, { x: i % 2 ? 60 : -60, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 94%', once: true } }));
+  }
+</script>

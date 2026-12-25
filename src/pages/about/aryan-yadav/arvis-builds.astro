@@ -91,7 +91,7 @@ const chat = [
   <section class="container-x pt-20 lg:pt-24">
     <h2 class="max-w-3xl text-4xl font-bold sm:text-5xl">Follow Arvis Builds</h2>
     <ul class="mt-10 grid gap-4 sm:grid-cols-3" data-reveal="stagger">
-      {founderLinks.filter((l) => l.key !== 'linkedin').map((l) => (
+      {founderLinks.filter((l) => l.key !== 'linkedin' && l.key !== 'github').map((l) => (
         <li><a href={l.href} rel="noopener me" target="_blank" class="follow block h-full rounded-3xl bg-mist p-7"><span class="font-display text-2xl font-bold text-navy">{l.name}</span><span class="mt-1 block font-semibold text-olive">{l.handle}</span><span class="mt-3 block text-slate">{l.note}</span></a></li>
       ))}
     </ul>

@@ -13,7 +13,7 @@ import { dedicated } from '../data/dedicated';
 import { indiaCityGuides } from '../data/india-city-guides';
 import { cityGuides } from '../data/world-city-guides';
 import { getPosts } from '../lib/blog';
-import { founderFacts, founderFaqs, founderLinks, founderPages } from '../data/founder';
+import { founderFacts, founderFaqs, founderLinks, founderPages, showcase } from '../data/founder';
 
 const url = (path: string) => new URL(path, site.url).href;
 const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
@@ -40,6 +40,7 @@ export async function GET() {
     list(founderFacts.map((f) => `${f.t}: ${f.d}`)),
     `Pages:\n${list(founderPages.map((p) => `${p.name}: ${url(p.href)}`))}`,
     `Profiles:\n${list(founderLinks.map((l) => `${l.name}: ${l.href}`))}`,
+    `Projects:\n${list(showcase.map((p) => `${p.name} (${p.kind}): ${p.d} ${p.note}. Built with ${p.tech.join(', ')}.${p.code ? ` Code: ${p.code}` : ''}`))}`,
     faqs(founderFaqs),
     '## Services',
     ...services.map((s) => [

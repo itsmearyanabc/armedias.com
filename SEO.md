@@ -84,6 +84,7 @@ Facts live in `src/data/founder.ts`; update `founderChecked` when you re-check t
 | Page | Searches it answers |
 |---|---|
 | /about/aryan-yadav/ | who is aryan yadav, aryan yadav founder, ar medias founder |
+| /about/aryan-yadav/projects/ | aryan yadav github, aryan yadav projects, aryan yadav portfolio |
 | /about/aryan-yadav/hackathons/ | aryan yadav hackathon, build with bharat 4.0 godcomplex |
 | /about/aryan-yadav/originx/ | originx, originx product passport |
 | /about/aryan-yadav/arvis-builds/ | arvis, arvis builds, arvis.builds |

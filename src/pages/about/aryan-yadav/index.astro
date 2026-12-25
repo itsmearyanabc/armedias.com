@@ -104,6 +104,7 @@ const work = [
         </li>
       ))}
     </ul>
+    <a href={`${founderBase}projects/`} class="btn-primary mt-10" data-magnetic>See all his projects</a>
     <div class="mt-16 grid gap-6 lg:grid-cols-[1fr_1.6fr]">
       <h3 class="text-2xl font-bold sm:text-3xl">What he works on for clients</h3>
       <ul class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -116,8 +117,8 @@ const work = [
   <section class="bg-mist py-20 lg:py-24">
     <div class="container-x">
       <h2 class="max-w-3xl text-4xl font-bold sm:text-5xl">Where to find Aryan online</h2>
-      <p class="mt-5 max-w-2xl text-lg text-slate">Several people share the name Aryan Yadav. These four profiles belong to the founder of AR Medias.</p>
-      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
+      <p class="mt-5 max-w-2xl text-lg text-slate">Several people share the name Aryan Yadav. These profiles belong to the founder of AR Medias.</p>
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-reveal="stagger">
         {founderLinks.map((l) => (
           <li><a href={l.href} rel="noopener me" target="_blank" class="profile block h-full rounded-3xl bg-white p-6 ring-1 ring-navy/5">
             <span class="font-display text-xl font-bold text-navy">{l.name}</span>

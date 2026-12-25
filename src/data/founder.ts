@@ -14,10 +14,12 @@ export const founderLinks = [
   { key: 'instagram', name: 'Instagram', handle: '@arvis.builds', href: 'https://www.instagram.com/arvis.builds/', note: 'Short videos on AI tools and open source' },
   { key: 'youtube', name: 'YouTube', handle: '@arvis.builds', href: 'https://www.youtube.com/@arvis.builds', note: 'The same videos, plus longer explainers' },
   { key: 'facebook', name: 'Facebook', handle: 'Aryan Yadav', href: 'https://www.facebook.com/profile.php?id=61597947207876', note: 'The Arvis Builds page on Facebook' },
+  { key: 'github', name: 'GitHub', handle: '@itsmearyanabc', href: 'https://github.com/itsmearyanabc', note: 'Source code for his projects' },
 ] as const;
 
 export const founderPages = [
   { href: founderBase, name: 'Who is Aryan', crumb: 'Aryan Yadav' },
+  { href: `${founderBase}projects/`, name: 'Projects', crumb: 'Projects' },
   { href: `${founderBase}hackathons/`, name: 'Hackathon wins', crumb: 'Hackathon wins' },
   { href: `${founderBase}originx/`, name: 'ORIGINX', crumb: 'ORIGINX' },
   { href: `${founderBase}arvis-builds/`, name: 'Arvis Builds', crumb: 'Arvis Builds' },
@@ -29,6 +31,7 @@ export const sources = {
   unstop: { label: 'Build with Bharat 4.0 event page on Unstop', href: 'https://unstop.com/hackathons/build-with-bharat-40-codeverse-1750139' },
   krmu: { label: 'IDEAS 4.0 report by K.R. Mangalam University', href: 'https://www.krmangalam.edu.in/events-and-news/ideas-4-0-innovation-carnival' },
   github: { label: 'ORIGINX source code on GitHub', href: 'https://github.com/itsmearyanabc/Origin-X-' },
+  githubProfile: { label: 'Aryan Yadav on GitHub', href: 'https://github.com/itsmearyanabc' },
   youtube: { label: 'Arvis Builds on YouTube', href: 'https://www.youtube.com/@arvis.builds' },
   instagram: { label: 'Arvis Builds on Instagram', href: 'https://www.instagram.com/arvis.builds/' },
 };
@@ -55,7 +58,7 @@ export const personSchema = {
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Manipal University Jaipur', sameAs: 'https://jaipur.manipal.edu/' },
   homeLocation: { '@type': 'City', name: 'New Delhi' },
   award: awards,
-  knowsAbout: ['Software development', 'Web development', 'Mobile app development', 'CRM and ERP systems', 'AI automation', 'AI agents', 'Blockchain traceability'],
+  knowsAbout: ['TypeScript', 'Python', 'Software development', 'Web development', 'Mobile app development', 'CRM and ERP systems', 'AI automation', 'AI agents', 'Blockchain traceability'],
   sameAs: founderLinks.map((l) => l.href),
 };
 
@@ -94,6 +97,7 @@ export const founderFaqs: Qa[] = [
   { q: 'Where does Aryan Yadav study?', a: 'At Manipal University Jaipur. He is doing a BCA in Computer Software Engineering, which began in April 2024 and is due to finish in May 2027.' },
   { q: 'Which hackathons has Aryan Yadav won prizes at?', a: 'Two, both in October 2026. His team took 3rd place and ₹20,000 at Build with Bharat 4.0 in Greater Noida, then 2nd prize and ₹30,000 at the IDEAS 4.0 Ideathon at K.R. Mangalam University, Gurugram.' },
   { q: 'Is Arvis Builds the same person as Aryan Yadav?', a: 'Yes. Arvis Builds is the name Aryan Yadav uses on Instagram and YouTube (@arvis.builds), where he shares AI tools, open-source projects and things he is building.' },
+  { q: 'What has Aryan Yadav built?', a: 'His projects include ORIGINX (product passports), ElectraLens (voter list comparison), HexRun (a running game), an attendance and payroll system, a GST billing CRM and an AI calling service. The code for many of them is on his GitHub, @itsmearyanabc.' },
   { q: 'How can I contact Aryan Yadav?', a: 'For a project, use the contact page on armedias.com or WhatsApp AR Medias on +91 77018 97557. For anything else, message him on LinkedIn or Instagram.' },
 ];
 
@@ -115,4 +119,28 @@ export const videos = [
   { id: '8-VbFabg7Ys', t: 'Claude AI wrote an entire operating system in 4 days', topic: 'AI explained', date: '2026-12-11', icon: '💻' },
   { id: 'f1moYXnvBxY', t: 'Stop sending the same resume to 100 jobs', topic: 'Free tools', date: '2026-12-11', icon: '📝' },
   { id: 'oT7qeJC_n34', t: 'Turn any video into a 3D model with SLAM3R', topic: 'Free tools', date: '2026-12-09', icon: '🧊' },
+];
+
+const gh = (repo: string) => `https://github.com/itsmearyanabc/${repo}`;
+export type Scene = 'originx' | 'electra' | 'attendance' | 'calling' | 'crm' | 'hexrun' | 'certificate' | 'terminal';
+export interface Project { scene: Scene; name: string; kind: string; d: string; note: string; tech: string[]; langs: string[]; code?: string; live?: string; more?: { href: string; label: string }; bg: string; dark: boolean }
+
+/** The projects on the showcase. Facts come from each repository's own README and docs. */
+export const showcase: Project[] = [
+  { scene: 'originx', name: 'ORIGINX', kind: 'Product passports', d: 'Gives every product a digital passport. Scan the QR code to see where it has been and whether anyone changed the record.', note: '3rd place, Build with Bharat 4.0', tech: ['TypeScript', 'Solidity', 'PostgreSQL'], langs: ['TypeScript', 'Solidity'], code: gh('Origin-X-'), more: { href: `${founderBase}originx/`, label: 'Try the demo' }, bg: '#13213a', dark: true },
+  { scene: 'electra', name: 'ElectraLens', kind: 'Civic technology', d: 'Compares two versions of a voter list and shows what changed, so people can review unusual patterns for themselves.', note: 'Independent project. The demo uses made-up voter data', tech: ['Next.js', 'Python', 'PostgreSQL'], langs: ['TypeScript', 'Python'], code: gh('ElectraLens'), live: 'https://electralens.vercel.app', bg: '#a9c46c', dark: false },
+  { scene: 'attendance', name: 'AR Employee Management', kind: 'Attendance and payroll', d: 'Staff punch in from their phone with a live camera check and GPS. The same records then feed the salary run.', note: 'Built for companies with several branches or teams', tech: ['Next.js', 'Prisma', 'PostgreSQL'], langs: ['TypeScript'], code: gh('attendance-crm'), more: { href: '/work/attendance-payroll-saas/', label: 'Read the case study' }, bg: '#ff7a1a', dark: false },
+  { scene: 'calling', name: 'Calling Agex', kind: 'AI phone calls', d: 'An AI voice calling service for businesses, with a customer app, an admin panel and an API.', note: 'In development', tech: ['Next.js', 'Fastify', 'PostgreSQL'], langs: ['TypeScript'], code: gh('CallingAgex'), more: { href: '/services/ai-automation/', label: 'AI automation services' }, bg: '#1d3155', dark: true },
+  { scene: 'crm', name: 'AR Medias CRM', kind: 'Billing and customers', d: 'Customers, GST invoices, payments and WhatsApp bills in one place, for internet providers, shops and agencies.', note: 'Live, with a free trial', tech: ['JavaScript', 'Python', 'Supabase'], langs: ['JavaScript', 'Python'], live: 'https://crm.armedias.com', more: { href: '/services/crm-development/', label: 'CRM development' }, bg: '#f4f6ef', dark: false },
+  { scene: 'hexrun', name: 'HexRun', kind: 'Running game', d: 'Turns a city into a board of hexagons. Run through one in real life and it becomes yours on the map.', note: 'Mobile app for iPhone and Android', tech: ['Flutter', 'Firebase', 'Mapbox'], langs: ['Dart', 'JavaScript'], code: gh('HEXRUN'), more: { href: '/work/gps-territory-running-game/', label: 'Read the case study' }, bg: '#556b2f', dark: true },
+  { scene: 'certificate', name: 'Internship Verification', kind: 'Certificates', d: 'Every AR Medias internship certificate carries a QR code, so an employer can check it is real without an account.', note: 'Includes a console for issuing certificates', tech: ['Next.js', 'Prisma', 'Supabase'], langs: ['TypeScript'], code: gh('internship-verification-portal-'), more: { href: '/work/certificate-verification-portal/', label: 'Read the case study' }, bg: '#ffc93c', dark: false },
+  { scene: 'terminal', name: 'ARmedias Quantum', kind: 'Market research tool', d: 'A desktop tool that replays ten years of gold prices, 445 million of them, in about two seconds to test an idea properly.', note: 'Research in progress. It does not trade, and it is not investment advice', tech: ['C++20', 'Python', 'ImGui'], langs: ['C++', 'Python'], code: gh('ARmedias-Quantum'), bg: '#0c1526', dark: true },
+];
+
+export const otherWork = [
+  { name: 'Xpack', d: 'Ordering portal for recorded voice call campaigns', href: '/work/ivr-broadcast-order-portal/' },
+  { name: 'Rian Cullet', d: 'Website for a glass recycling company', href: '/work/glass-recycling-company-website/' },
+  { name: 'TREZUH', d: 'Website for a luxury real estate brand', href: '/work/luxury-real-estate-website/' },
+  { name: 'Instagram AI replies', d: 'Answers direct messages and greets new WhatsApp leads', href: '/work/ai-whatsapp-instagram-automation/' },
+  { name: 'ARVIS', d: "The AI agent Aryan is building for his own company", href: `${founderBase}arvis-builds/` },
 ];
