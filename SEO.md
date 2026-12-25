@@ -49,6 +49,30 @@ that decides rankings. Work through "Launch week" first, then the monthly routin
 | `/locations/china/` | software development Shanghai | WeChat mini program development |
 | `/locations/russia/` | software development company Russia / Moscow | Telegram bot development, Bitrix24 integration |
 | `/pricing/` | website/app/CRM development cost | software development pricing India |
+| `/locations/delhi/website-designing-company/` | website designing company in Delhi | web designer Delhi, website with price |
+| `/locations/delhi/ecommerce-website-development-company/` | ecommerce website development company in Delhi | online store, B2B ordering portal |
+| `/locations/delhi/shopify-development-company/` | Shopify development company in Delhi | Shopify developer Delhi, migration |
+| `/locations/delhi/wordpress-development-company/` | WordPress development company in Delhi | WordPress developer, hacked site |
+| `/locations/delhi/ui-ux-design-agency/` | UI UX design agency in Delhi | app design, SaaS design |
+| `/locations/delhi/website-maintenance-services/` | website maintenance services in Delhi | AMC, website support |
+| `/locations/delhi/cyber-security-company/` | cyber security company in Delhi | VAPT services Delhi |
+| `/locations/delhi/ai-development-company/` | AI development company in Delhi | AI chatbot, AI agent development |
+| `/locations/delhi/blockchain-development-company/` | blockchain development company in Delhi | smart contracts |
+| `/locations/delhi/whatsapp-business-api/` | WhatsApp Business API provider in Delhi | WhatsApp API cost India |
+| `/locations/delhi/school-erp-software/` | school ERP software in Delhi | school management software |
+| `/locations/delhi/real-estate-crm/` | real estate CRM in Delhi | CRM for builders and brokers |
+| `/locations/delhi/hospital-clinic-management-software/` | hospital management software in Delhi | clinic management software |
+| `/locations/delhi/hrms-payroll-software/` | HRMS software in Delhi NCR | payroll, attendance software |
+| `/locations/delhi/billing-inventory-software/` | billing software in Delhi | inventory management, GST billing |
+| `/locations/delhi/website-development-cost/` | website development cost in Delhi | website design price |
+| `/locations/delhi/app-development-cost/` | app development cost in Delhi | cost to make an app |
+| `/locations/delhi/west-delhi/` | IT company in West Delhi | Kirti Nagar, pin codes |
+| `/locations/india/ghaziabad/` | software company in Ghaziabad | website company Indirapuram, Vaishali |
+| `/locations/india/faridabad/` | software company in Faridabad | manufacturing ERP Faridabad |
+| `/locations/india/noida/website-designing-company/` | website designing company in Noida | sector 62, sector 63 |
+| `/locations/india/noida/mobile-app-development-company/` | mobile app development company in Noida | Greater Noida |
+| `/locations/india/gurgaon/website-designing-company/` | website designing company in Gurgaon | Gurugram web design |
+| `/locations/india/gurgaon/mobile-app-development-company/` | mobile app development company in Gurgaon | Gurugram, Manesar |
 
 Rule of thumb: one page per keyword group. Don't create a second page that targets the
 same main keyword; improve the existing one instead.

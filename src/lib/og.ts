@@ -8,6 +8,7 @@ import { projects } from '../data/projects';
 import { costGuides } from '../data/cost-guides';
 import { worldCities } from '../data/world-cities';
 import { dubaiServices } from '../data/dubai';
+import { ncrPages, ncrPath, ncrCityInfo } from '../data/ncr';
 
 export interface OgCard { title: string; label: string }
 
@@ -30,6 +31,7 @@ export const staticOgPages: Record<string, OgCard> = {
   ...Object.fromEntries(costGuides.map((g) => [`/pricing/${g.slug}/`, { title: `${g.h1} ${g.h1Accent}`, label: 'Cost guide 2026' }])),
   ...Object.fromEntries(worldCities.map((c) => [`/locations/${c.market}/${c.slug}/`, { title: c.h1, label: c.name }])),
   ...Object.fromEntries(dubaiServices.map((d) => [`/locations/uae/dubai/${d.slug}/`, { title: d.h1, label: 'Dubai' }])),
+  ...Object.fromEntries(ncrPages.map((p) => [ncrPath(p), { title: p.h1, label: ncrCityInfo[p.city].name }])),
 };
 
 /** File name for a page path: "/" -> "home", "/services/crm/" -> "services--crm". */

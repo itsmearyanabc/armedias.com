@@ -1,0 +1,13 @@
+---
+// /locations/india/noida/<slug>/ and /locations/india/gurgaon/<slug>/ (src/data/ncr-cities.ts)
+import NcrPageView from '../../../../components/NcrPage.astro';
+import { ncrPages, type NcrPage } from '../../../../data/ncr';
+
+export function getStaticPaths() {
+  return ncrPages.filter((p) => p.city !== 'delhi').map((p) => ({ params: { city: p.city, page: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: NcrPage };
+---
+
+<NcrPageView p={p} />

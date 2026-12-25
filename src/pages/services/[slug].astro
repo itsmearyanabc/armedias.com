@@ -11,6 +11,8 @@ import { costGuides } from '../../data/cost-guides';
 import { withArticle } from '../../lib/cost-format';
 import { projects } from '../../data/projects';
 import DubaiLinks from '../../components/DubaiLinks.astro';
+import NcrLinks from '../../components/NcrLinks.astro';
+import { ncrPagesForService } from '../../data/ncr';
 import { dubaiPagesForService } from '../../data/dubai';
 
 export function getStaticPaths() {
@@ -246,6 +248,7 @@ const schema = [
 
   <RelatedGuides service={s.slug} />
 
+  <NcrLinks pages={ncrPagesForService(s.slug)} heading="In Delhi NCR?" />
   <DubaiLinks pages={dubaiPagesForService(s.slug)} />
 
   {costGuides.filter((g) => g.service === s.slug).map((g) => (

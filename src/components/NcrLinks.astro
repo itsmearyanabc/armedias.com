@@ -1,0 +1,22 @@
+---
+// A band of links to the Delhi NCR pages (src/data/ncr.ts), shown on the Delhi, Noida and
+// Gurgaon pages and on the matching service pages. Renders nothing when no page matches.
+import { ncrPath, ncrCityInfo, type NcrPage } from '../data/ncr';
+
+interface Props { pages: NcrPage[]; heading: string }
+const { pages, heading } = Astro.props;
+const label = (p: NcrPage) => (/Delhi/.test(p.name) ? p.name : `${p.name} in ${ncrCityInfo[p.city].name}`);
+---
+
+{pages.length > 0 && (
+  <section class="border-t border-navy/8 py-10">
+    <div class="container-x">
+      <h2 class="text-sm font-semibold uppercase tracking-[0.2em] text-slate" data-no-split>{heading}</h2>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {pages.map((p) => (
+          <li><a href={ncrPath(p)} class="inline-block rounded-full border border-navy/10 px-4 py-2 text-sm font-medium text-navy transition-colors hover:border-olive hover:text-olive">{label(p)}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

@@ -7,6 +7,8 @@ import { site, maps, otherMarketsWord } from '../../../data/site';
 import { serviceBySlug } from '../../../data/services';
 import { delhiServices, delhiAreas } from '../../../data/delhi';
 import { cityPageFor } from '../../../data/cities';
+import NcrLinks from '../../../components/NcrLinks.astro';
+import { ncrPagesForCity } from '../../../data/ncr';
 
 const url = `${site.url}/locations/delhi/`;
 const title = 'IT & Software Company in Delhi | AR Medias';
@@ -96,6 +98,8 @@ const schema = [
       <p class="mt-10 text-slate" data-reveal="fade">Looking for something else? See <a href="/services/" class="font-semibold text-olive hover:text-navy">all our services →</a></p>
     </div>
   </section>
+
+  <NcrLinks pages={ncrPagesForCity('delhi')} heading="More Delhi services and guides" />
 
   <WorkingStyle />
 

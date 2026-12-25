@@ -1,0 +1,224 @@
+---
+// Delhi NCR page template. Content lives in src/data/ncr*.ts. Same look as the Dubai pages
+// (GlowBackdrop, Scribble, logo wall), with the Delhi office and in-person meetings up front.
+import Base from '../layouts/Base.astro';
+import GlowBackdrop from './GlowBackdrop.astro';
+import Scribble from './Scribble.astro';
+import Skyline from './skylines/Skyline.astro';
+import ClientLogos from './ClientLogos.astro';
+import WorkingStyle from './WorkingStyle.astro';
+import ProjectCta from './ProjectCta.astro';
+import { site } from '../data/site';
+import { serviceBySlug } from '../data/services';
+import { projects } from '../data/projects';
+import { industries } from '../data/industries';
+import { ncrCityInfo, ncrPagesForCity, ncrPath, type NcrPage } from '../data/ncr';
+
+interface Props { p: NcrPage }
+const { p } = Astro.props;
+const city = ncrCityInfo[p.city];
+const s = serviceBySlug[p.service];
+const industry = industries.find((i) => i.slug === p.industry);
+const path = ncrPath(p);
+const url = `${site.url}${path}`;
+const cases = p.projects.map((slug) => projects.find((x) => x.slug === slug)).filter((x) => x !== undefined);
+const nextHrefs = new Set(p.next.map((n) => n.href));
+const others = ncrPagesForCity(p.city).filter((x) => x.slug !== p.slug && !nextHrefs.has(ncrPath(x)));
+const accentAt = p.h1.lastIndexOf(p.accent);
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'India', href: '/locations/india/' }, { name: city.name, href: city.hub }];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: p.h1,
+    serviceType: s.name,
+    description: p.metaDescription,
+    url,
+    provider: { '@id': `${site.url}/#organization` },
+    areaServed: { '@type': 'City', name: city.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: p.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [...crumbs.map((c) => ({ name: c.name, item: `${site.url}${c.href}` })), { name: p.name, item: url }]
+      .map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })),
+  },
+];
+---
+
+<Base title={p.metaTitle} description={p.metaDescription} {schema}>
+  <!-- HERO: the search phrase as H1, then the direct answer -->
+  <section class="relative overflow-hidden pb-16 pt-32 lg:pb-24 lg:pt-40">
+    <GlowBackdrop />
+    <div class="container-x grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
+      <div>
+        <nav aria-label="Breadcrumb" class="text-sm text-slate" data-hero>
+          {crumbs.map((c) => <><a href={c.href} class="hover:text-olive">{c.name}</a> / </>)}<span>{p.name}</span>
+        </nav>
+        <p class="eyebrow mt-6" data-hero>{p.city === 'delhi' ? 'Kirti Nagar, New Delhi 110015' : `${city.name} · Office in Kirti Nagar, Delhi`}</p>
+        <h1 class="mt-4 text-4xl font-bold leading-[1.05] sm:text-5xl xl:text-6xl" data-hero>
+          {accentAt >= 0
+            ? <>{p.h1.slice(0, accentAt)}<span class="text-ember-600"><Scribble>{p.accent}</Scribble></span>{p.h1.slice(accentAt + p.accent.length)}</>
+            : p.h1}
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate" data-hero>{p.answer}</p>
+        <div class="mt-9 flex flex-wrap gap-3" data-hero>
+          <a href="/contact/" class="btn-primary" data-magnetic>Book a free call</a>
+          <a href={site.whatsapp} class="btn-ghost" rel="noopener" target="_blank">WhatsApp us</a>
+        </div>
+      </div>
+      <Skyline slug="india" tz="Asia/Kolkata" city={city.name} />
+    </div>
+  </section>
+
+  <section class="py-20 lg:py-24">
+    <div class="container-x">
+      <h2 class="max-w-2xl text-4xl font-bold sm:text-5xl">{p.buildsTitle}</h2>
+      <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
+        {p.builds.map((b) => (
+          <li class="rounded-3xl bg-mist p-6 sm:p-7">
+            <h3 class="text-xl font-bold">{b.t}</h3>
+            <p class="mt-2 leading-relaxed text-slate">{b.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="mb-4"><ClientLogos /></div>
+
+  <!-- BUYER QUESTIONS: each heading is a question, the first sentence answers it -->
+  <section class="py-20 lg:py-24">
+    <div class="container-x grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
+      <nav aria-label="On this page" class="hidden lg:block">
+        <div class="sticky top-28">
+          <p class="eyebrow">On this page</p>
+          <ol class="mt-4 space-y-2 text-sm">
+            {p.sections.map((x, i) => <li><a href={`#q${i + 1}`} class="block rounded-lg px-3 py-2 text-slate transition-colors hover:bg-mist hover:text-navy">{x.h}</a></li>)}
+            {p.prices && <li><a href="#prices" class="block rounded-lg px-3 py-2 text-slate transition-colors hover:bg-mist hover:text-navy">Published prices</a></li>}
+            <li><a href="#faq" class="block rounded-lg px-3 py-2 text-slate transition-colors hover:bg-mist hover:text-navy">Questions</a></li>
+          </ol>
+        </div>
+      </nav>
+      <div class="min-w-0 max-w-3xl space-y-16">
+        {p.sections.map((x, i) => (
+          <article id={`q${i + 1}`} class="scroll-mt-28">
+            <h2 class="text-3xl font-bold leading-tight sm:text-4xl">{x.h}</h2>
+            {x.p.map((para, j) => <p class:list={['mt-4 text-lg leading-relaxed', j === 0 ? 'text-navy' : 'text-slate']}>{para}</p>)}
+            {x.list && (
+              <ul class="mt-5 space-y-3">
+                {x.list.map((li) => (
+                  <li class="flex gap-3 text-slate"><span aria-hidden="true" class="mt-2 size-2 shrink-0 rounded-full bg-ember"></span><span class="leading-relaxed">{li}</span></li>
+                ))}
+              </ul>
+            )}
+            {p.table?.after === i && (
+              <>
+              <h3 class="mt-8 text-xl font-bold">{p.table.title}</h3>
+              <div class="mt-4 overflow-x-auto rounded-3xl ring-1 ring-navy/10" tabindex="0" role="region" aria-label={p.table.title}>
+                <table class="w-full min-w-[34rem] text-left text-sm">
+                  <thead>
+                    <tr>{p.table.head.map((h) => (h ? <th scope="col" class="px-5 py-3 font-semibold text-navy">{h}</th> : <td></td>))}</tr>
+                  </thead>
+                  <tbody class="divide-y divide-navy/10 border-t border-navy/10">
+                    {p.table.rows.map((r) => <tr>{r.map((c, k) => (k === 0 ? <th scope="row" class="px-5 py-3 align-top font-medium text-navy">{c}</th> : <td class="px-5 py-3 align-top leading-relaxed text-slate">{c}</td>))}</tr>)}
+                  </tbody>
+                </table>
+              </div>
+              </>
+            )}
+          </article>
+        ))}
+
+        {p.prices && (
+          <section id="prices" class="scroll-mt-28 rounded-3xl bg-white p-6 shadow-xl shadow-navy/5 ring-1 ring-navy/8 sm:p-8" aria-labelledby="prices-heading">
+            <h2 id="prices-heading" class="text-2xl font-bold sm:text-3xl">What moves the price</h2>
+            <ul class="mt-5 flex flex-wrap gap-2">
+              {p.prices.drivers.map((x) => <li class="rounded-full bg-ember/12 px-4 py-2 text-sm font-semibold text-ember-700">{x}</li>)}
+            </ul>
+            <details class="group mt-6 rounded-2xl bg-mist/70 p-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-navy">
+                Show published price ranges
+                <span class="grid size-8 place-items-center rounded-full bg-white transition-transform duration-300 group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-4 text-sm text-slate">{p.prices.intro}</p>
+              <table class="mt-4 w-full text-left text-sm">
+                <tbody class="divide-y divide-navy/10">
+                  {p.prices.rows.map((r) => <tr><th scope="row" class="py-3 pr-4 font-medium text-navy">{r.label}</th><td class="py-3 text-right font-semibold text-navy">{r.range}</td></tr>)}
+                </tbody>
+              </table>
+              <p class="mt-4 text-xs text-slate">Sources: {p.prices.sources.map((src, i) => <>{i > 0 && '; '}<a href={src.url} rel="nofollow noopener" target="_blank" class="underline hover:text-navy">{src.publisher}, “{src.title}”</a> ({src.date})</>)}.</p>
+            </details>
+            {p.prices.guide && p.prices.guide.href !== path && <a href={p.prices.guide.href} class="mt-5 inline-flex items-center gap-2 font-semibold text-olive hover:text-navy">{p.prices.guide.label} <span aria-hidden="true">→</span></a>}
+          </section>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF -->
+  <section class="relative overflow-hidden py-20 lg:py-24">
+    <GlowBackdrop variant="band" />
+    <div class="container-x">
+      <p class="eyebrow" data-reveal="fade">Our work</p>
+      <h2 class="mt-4 max-w-2xl text-4xl font-bold sm:text-5xl">Work you can look at.</h2>
+      <ul class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
+        {cases.map((c) => (
+          <li>
+            <a href={`/work/${c.slug}/`} class="group block h-full rounded-3xl bg-white p-6 shadow-lg shadow-navy/5 ring-1 ring-navy/8 sm:p-7">
+              <p class="text-xs font-bold uppercase tracking-[0.18em] text-olive">Case study{c.client && ` · ${c.client}`}</p>
+              <h3 class="mt-3 text-xl font-bold group-hover:text-olive">{c.title}</h3>
+              <p class="mt-2 leading-relaxed text-slate">{c.summary}</p>
+              <span class="mt-4 inline-flex items-center gap-2 font-semibold text-navy">Read the case study <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <WorkingStyle />
+
+  <section id="faq" class="scroll-mt-20 py-20 lg:py-24">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+      <h2 class="text-4xl font-bold sm:text-5xl">Questions people ask us.</h2>
+      <div class="divide-y divide-navy/10 border-y border-navy/10">
+        {p.faqs.map((f) => (
+          <details class="group py-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-xl font-semibold">
+              {f.q}
+              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-mist transition-transform duration-300 group-open:rotate-45 group-open:bg-olive group-open:text-white">+</span>
+            </summary>
+            <p class="mt-4 max-w-2xl leading-relaxed text-slate">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-navy/10 py-14">
+    <div class="container-x">
+      <h2 class="text-2xl font-bold sm:text-3xl">Read next</h2>
+      <ul class="mt-6 grid gap-3 md:grid-cols-3">
+        {p.next.map((n) => (
+          <li><a href={n.href} class="flex h-full items-center justify-between gap-4 rounded-2xl bg-mist px-6 py-5 font-semibold text-navy transition-colors hover:bg-olive hover:text-white">{n.label}<span aria-hidden="true">→</span></a></li>
+        ))}
+      </ul>
+      <ul class="mt-8 flex flex-wrap gap-2">
+        <li><a href={city.hub} class="inline-block rounded-full border border-navy/10 px-4 py-2 text-sm font-medium hover:border-olive hover:text-olive">{city.hubLabel}</a></li>
+        {industry && <li><a href={`/industries/${industry.slug}/`} class="inline-block rounded-full border border-navy/10 px-4 py-2 text-sm font-medium hover:border-olive hover:text-olive">{industry.name}</a></li>}
+        <li><a href={`/services/${s.slug}/`} class="inline-block rounded-full border border-navy/10 px-4 py-2 text-sm font-medium hover:border-olive hover:text-olive">{s.name} services</a></li>
+        {others.map((o) => <li><a href={ncrPath(o)} class="inline-block rounded-full border border-navy/10 px-4 py-2 text-sm font-medium hover:border-olive hover:text-olive">{o.name}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <ProjectCta heading={`Have a project in ${city.name}? Let's meet.`} />
+</Base>

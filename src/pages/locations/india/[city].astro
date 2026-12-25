@@ -8,6 +8,8 @@ import { industries } from '../../../data/industries';
 import { process as steps } from '../../../data/process';
 import { indiaCities, type IndiaCity } from '../../../data/cities';
 import { indiaCityGuides } from '../../../data/india-city-guides';
+import NcrLinks from '../../../components/NcrLinks.astro';
+import { ncrPagesForCity } from '../../../data/ncr';
 import { delhiWorkingStyle, remoteWorkingStyle } from '../../../data/working-style';
 
 export function getStaticPaths() {
@@ -216,6 +218,8 @@ const schema = [
       </ul>
     </div>
   </section>
+
+  <NcrLinks pages={ncrPagesForCity(c.slug)} heading={`More for ${c.name} businesses`} />
 
   <ProjectCta
     heading={`Have a project in ${c.name}? Let's talk.`}

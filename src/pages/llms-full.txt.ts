@@ -4,6 +4,7 @@ import { site, markets } from '../data/site';
 import { services } from '../data/services';
 import { industries } from '../data/industries';
 import { delhiServices, delhiAreas } from '../data/delhi';
+import { ncrPages, ncrPath } from '../data/ncr';
 import { delhiWorkingStyle } from '../data/working-style';
 import { indiaCities } from '../data/cities';
 import { worldCities } from '../data/world-cities';
@@ -73,6 +74,14 @@ export async function GET() {
       `What we build:\n${list(d.builds.map((b) => `${b.t}: ${b.d}`))}`,
       guide(d.guide),
       faqs(d.faqs),
+    ].join('\n\n')),
+    ...ncrPages.map((p) => [
+      `### ${p.h1}`,
+      `URL: ${url(ncrPath(p))}`,
+      p.answer,
+      `${p.buildsTitle}\n${list(p.builds.map((b) => `${b.t}: ${b.d}`))}`,
+      ...p.sections.map((x) => `${x.h}\n${x.p.join('\n')}${x.list ? `\n${list(x.list)}` : ''}`),
+      faqs(p.faqs),
     ].join('\n\n')),
     '## Hire dedicated developers',
     `URL: ${url(dedicated.path)}`,

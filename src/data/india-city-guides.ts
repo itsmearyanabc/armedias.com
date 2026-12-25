@@ -86,4 +86,20 @@ export const indiaCityGuides: Record<string, CityGuide> = {
       { h: 'ERP for Manesar automotive suppliers', href: erp, p: 'Production against OEM schedules, bills of materials, batch traceability, rejection tracking and dispatch, with in-person process mapping at your plant before the scope is written.' },
     ],
   },
+  ghaziabad: {
+    title: 'What Ghaziabad businesses can fix with software.',
+    sections: [
+      { h: 'Job work and stock that agree with each other', href: erp, p: 'Steel, engineering and packaging units send material out and get it back in a different form and weight. We track each challan, the expected yield and the loss, so the store, the job worker and the accounts show the same balance.' },
+      { h: 'A website that wins local searches', href: web, p: 'People in Indirapuram, Vaishali and Raj Nagar Extension search for a service close to home. A page for each service, your real address and phone, and a complete Google Business Profile do more for you than a large website with little to say.' },
+      { h: 'Meetings without crossing the city twice', p: 'We plan one visit to see how you work, one to review the first version and one for training. Everything between those happens on Google Meet, with a private link where you can try the software yourself.' },
+    ],
+  },
+  faridabad: {
+    title: 'Software for Faridabad factories and their offices.',
+    sections: [
+      { h: 'Start with the store room', href: erp, p: 'Most factory ERP projects should begin with material: what came in, what was issued, what went for job work and what is left. Once those numbers can be trusted, production planning and costing have something solid to stand on.' },
+      { h: 'Quotations that go out the same day', href: crm, p: 'An RFQ arrives with a drawing, someone checks the rate, someone else checks the machine, and three days pass. A simple CRM shows who has it, keeps old quotations for similar parts and reminds you to follow up.' },
+      { h: 'Screens made for the shop floor', href: apps, p: 'Large buttons, Hindi labels, barcode scans and entries that save when the network drops. If an operator needs training to record a rejection, the screen is wrong.' },
+    ],
+  },
 };
