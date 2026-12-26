@@ -50,6 +50,7 @@ const dxbWeb: DubaiSource = { publisher: 'DXB Apps', title: 'Website Development
 const apptunixApp: DubaiSource = { publisher: 'Apptunix', title: 'Mobile App Development Cost in Dubai, UAE', url: 'https://www.apptunix.com/blog/mobile-app-development-cost-dubai-uae/', date: 'updated 15 Apr 2026' };
 const techugoApp: DubaiSource = { publisher: 'Techugo', title: 'How Much Does App Development Cost in Dubai in 2026?', url: 'https://www.techugo.com/blog/how-much-does-app-development-cost-in-dubai-in-2026/', date: 'updated 19 Nov 2026' };
 const apptunixErp: DubaiSource = { publisher: 'Apptunix', title: 'ERP Software Development Cost in Dubai', url: 'https://www.apptunix.com/blog/erp-software-development-cost-in-dubai/', date: 'updated 18 Sep 2026' };
+const metaPricing: DubaiSource = { publisher: 'Meta', title: 'Pricing on the WhatsApp Business Platform', url: 'https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing', date: 'checked 26 Dec 2026' };
 const codingclaveUae: DubaiSource = { publisher: 'Codingclave', title: 'AI & WhatsApp Chatbot Development Dubai: Cost & Monthly Fees (price list)', url: 'https://codingclave.com/uae/services/ai-chatbot-development', date: '8 Nov 2026' };
 
 // Lead generation pricing benchmarks (vendor-published, collected 27 Nov 2026)
@@ -967,6 +968,87 @@ export const dubaiServices: DubaiService[] = [
       { q: 'What are the monthly costs?', a: 'Meta messaging fees, AI usage and hosting, all billed to your accounts. We estimate them for your volume before you commit.' },
       { q: 'Which currency do you quote in, and how do we pay?', a: `${payment} The build is a fixed price, paid in milestones.` },
       { q: 'Who owns the automation?', a: 'You do. The code, the Meta and AI accounts, and all conversation data are in your company\'s name.' },
+    ],
+  },
+  {
+    slug: 'whatsapp-automation',
+    industries: ['real-estate', 'retail-ecommerce', 'healthcare'],
+    service: 'ai-automation',
+    name: 'WhatsApp automation & Business API',
+    metaTitle: 'WhatsApp Automation & Business API in Dubai | AR Medias',
+    metaDescription: 'WhatsApp Business API set-up and automation for Dubai businesses: approved templates, Arabic and English flows, CRM connection and UAE consent rules.',
+    h1: 'WhatsApp automation and Business API set-up in Dubai',
+    accent: 'WhatsApp automation',
+    answer: 'We set up the official WhatsApp Business API for Dubai businesses and build the flows on top: enquiry replies, bookings, order updates and reminders, in English and Arabic. The number and the Meta account stay in your company’s name, so you are never locked in to us.',
+    builds: [
+      { t: 'API set-up', d: 'Meta business verification, your number, display name and message templates prepared and submitted for approval.' },
+      { t: 'Shared team inbox', d: 'Several people answer one number, with each chat assigned and nothing left on a personal phone.' },
+      { t: 'Booking flow', d: 'Customers choose a service, day and time inside the chat, and receive a reminder before the visit.' },
+      { t: 'Order and delivery updates', d: 'Messages triggered by your store or ERP when an order is paid, packed or on its way.' },
+      { t: 'CRM connection', d: 'Each chat creates or updates a contact in HubSpot, Zoho, Odoo or your own system.' },
+      { t: 'Opt-in campaigns', d: 'Approved offers sent only to people who agreed to receive them, with a clear way to stop.' },
+    ],
+    sections: [
+      {
+        h: 'WhatsApp Business app or Business API: which one do you need?',
+        p: [
+          'The free app is enough if one or two people answer a modest number of chats. You need the API when several staff share a number, when messages must be sent by your CRM or store, or when you want proper automation.',
+          'If the free app does the job for you, we will say so on the call. The API adds message charges and set-up work, so it should save more time than it costs.',
+        ],
+      },
+      {
+        h: 'What does Meta charge for WhatsApp messages in 2026?',
+        p: [
+          'Meta charges for each delivered message, and the rate depends on the type of message and the customer’s country. Messages from customers to you are free.',
+          'Since 1 October 2026, ordinary replies are charged too, after the first 1,000 a month for each business number. If a customer starts the chat from a Click to WhatsApp ad, there is a free window. We estimate your monthly bill from your real chat volume before you commit.',
+        ],
+      },
+      {
+        h: 'What are the UAE rules on WhatsApp marketing?',
+        p: [
+          'Send promotions only to people who agreed to receive them. The UAE’s 2024 telemarketing rules are reported to cover marketing messages sent through social media apps as well as phone calls.',
+          'Before your first campaign, confirm the details with your legal adviser, because fines can be high. We build these habits into the system:',
+        ],
+        list: [
+          'A record of when and how each person opted in',
+          'No bought lists and no scraped numbers',
+          'Promotions sent during business hours',
+          'STOP and its Arabic equivalent handled automatically',
+        ],
+      },
+      {
+        h: 'Can you keep your existing WhatsApp number?',
+        p: [
+          'Usually, yes. We check how the number is used today and plan the move so customers can still reach you while it happens.',
+          'Back up important chats first, because old conversations may not appear in the new inbox.',
+        ],
+      },
+      {
+        h: 'Why do some businesses get their number restricted?',
+        p: [
+          'The usual causes are unofficial bulk-sending tools, messages to people who never asked for them, and too many customers pressing Block. A restricted number can cut off your main sales channel overnight.',
+          'We use only the official API, begin with small volumes and watch the quality rating that Meta shows for your number.',
+        ],
+      },
+    ],
+    projects: ['ai-whatsapp-instagram-automation', 'ivr-broadcast-order-portal'],
+    prices: {
+      intro: 'Meta publishes its own rate card. The points below show how charging works; our build price is a separate fixed quote in AED.',
+      rows: [
+        { label: 'Message from a customer to you', range: 'Free' },
+        { label: 'Your replies in an open chat', range: 'First 1,000 a month free' },
+        { label: 'Marketing, utility and login templates', range: 'Charged when delivered' },
+      ],
+      drivers: ['Number of flows', 'English only or English and Arabic', 'CRM, store or ERP connection', 'Size of the team inbox'],
+      sources: [metaPricing],
+      guide: '/pricing/ai-chatbot-cost/',
+    },
+    faqs: [
+      { q: 'Are you an official WhatsApp API provider?', a: 'No. We are a software company that sets up and builds on the official WhatsApp Business Platform. The account is with Meta, in your name.' },
+      { q: 'Does WhatsApp automation work in the UAE?', a: 'Yes, for messages. WhatsApp voice and video calls are restricted in the UAE, so our flows use messages and offer a phone call back instead.' },
+      { q: 'Can the bot reply in Arabic?', a: 'Yes. Each flow can have an English and an Arabic version. We ask you to approve the Arabic wording before it goes live.' },
+      { q: 'How long does the set-up take?', a: 'It depends mostly on Meta’s business verification and template approval, which we do not control. We build the flows while those are in progress.' },
+      { q: 'Do you have an office in Dubai?', a: 'No. Our team works from New Delhi, 1.5 hours ahead of Dubai, with calls in your working day.' },
     ],
   },
 ];

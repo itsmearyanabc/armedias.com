@@ -2,6 +2,7 @@
 // Dubai service pages: /locations/uae/dubai/<slug>/. Content lives in src/data/dubai.ts.
 // Same white "glow" look as the Dubai hub (GlowBackdrop, HeroChips, Scribble, logo wall).
 import Base from '../../../../layouts/Base.astro';
+import QuickLead from '../../../../components/QuickLead.astro';
 import MarketMap from '../../../../components/MarketMap.astro';
 import GlowBackdrop from '../../../../components/GlowBackdrop.astro';
 import HeroChips from '../../../../components/HeroChips.astro';
@@ -80,7 +81,7 @@ const schema = [
         <div class="mt-9 flex flex-wrap gap-3" data-hero>
           {d.offer
             ? <><a href="/contact/" class="btn-primary" data-magnetic>{d.offer.cta}</a><a href="#guarantee" class="btn-ghost">Read the guarantee</a></>
-            : <><a href="/contact/" class="btn-primary" data-magnetic>Book a free call</a><a href="#work" class="btn-ghost">See the work</a></>}
+            : <><a href="#quote" class="btn-primary" data-magnetic>Get a free quote</a><a href="#work" class="btn-ghost">See the work</a></>}
         </div>
       </div>
       <div class="relative">
@@ -116,6 +117,8 @@ const schema = [
       </div>
     </div>
   </section>
+
+  <QuickLead service={s?.name ?? 'Not sure yet'} country="UAE" />
 
   <!-- WHAT DUBAI BUSINESSES ASK US TO BUILD -->
   <section class="py-20 lg:py-24">

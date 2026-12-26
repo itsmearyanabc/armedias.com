@@ -2,20 +2,31 @@
 // Three-field enquiry strip under the hero of India location pages. It posts to the same
 // endpoint as the full form, so leads arrive in Telegram, /admin/ and the Google Sheet.
 import { site } from '../data/site';
-interface Props { service: string; what?: string }
-const { service, what = 'your project' } = Astro.props;
+import { countryChoices } from '../data/form-options';
+interface Props {
+  service: string;
+  what?: string;
+  /** Leave out to let the visitor choose */
+  country?: string;
+  /** Buyers abroad usually prefer email; Indian and Gulf buyers prefer WhatsApp */
+  contact?: 'phone' | 'email';
+}
+const { service, what = 'your project', country, contact = 'phone' } = Astro.props;
 ---
 
 <section id="quote" class="container-x relative z-10 scroll-mt-28 pb-14" aria-labelledby="quote-heading">
   <div class="relative">
     <form data-ajax-form action="/api/contact/" method="post" novalidate class="relative rounded-[2rem] bg-white p-6 shadow-2xl shadow-navy/10 ring-1 ring-navy/8 sm:p-8">
       <h2 id="quote-heading" class="text-2xl font-bold sm:text-3xl" data-no-split>Get a free quote for {what}</h2>
-      <p class="mt-2 text-slate">Three quick details. We'll call or WhatsApp you within one business day.</p>
+      <p class="mt-2 text-slate">{contact === 'email' ? "A few quick details. We'll reply by email within one business day." : "Three quick details. We'll call or WhatsApp you within one business day."}</p>
       <input type="hidden" name="service" value={service} />
-      <input type="hidden" name="country" value="India" />
-      <div class="mt-6 grid items-end gap-4 lg:grid-cols-[1fr_1fr_1.7fr_auto]">
+      {country && <input type="hidden" name="country" value={country} />}
+      <div class:list={['mt-6 grid items-end gap-4', country ? 'lg:grid-cols-[1fr_1fr_1.7fr_auto]' : 'sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.8fr_1.4fr_auto]']}>
         <label class="field"><span>Your name</span><input name="name" required autocomplete="name" maxlength="100" /></label>
-        <label class="field"><span>Phone or WhatsApp</span><input name="phone" type="tel" inputmode="tel" required autocomplete="tel" minlength="8" maxlength="30" pattern="[+0-9 \(\).\-]+" /></label>
+        {contact === 'email'
+          ? <label class="field"><span>Work email</span><input name="email" type="email" required autocomplete="email" maxlength="150" /></label>
+          : <label class="field"><span>Phone or WhatsApp</span><input name="phone" type="tel" inputmode="tel" required autocomplete="tel" minlength="8" maxlength="30" pattern="[+0-9 \(\).\-]+" /></label>}
+        {!country && <label class="field"><span>Country</span><select name="country" required><option value="">Choose</option>{countryChoices.map((c) => <option>{c}</option>)}</select></label>}
         <label class="field"><span>What do you need?</span><input name="message" required maxlength="500" /></label>
         <button type="submit" class="btn-ember w-full justify-center py-4 disabled:opacity-60"><span data-label>Get my free quote</span></button>
       </div>

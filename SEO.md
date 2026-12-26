@@ -83,6 +83,11 @@ Facts live in `src/data/founder.ts`; update `founderChecked` when you re-check t
 
 | Page | Searches it answers |
 |---|---|
+| /outsource-software-development-to-india/ | outsource software development to india, offshore software development company in india |
+| /white-label-web-development/ | white label web development agency (in india, usa, uk) |
+| /mvp-development-for-startups/ | mvp development for startups, mvp development company |
+| /locations/{usa,canada,australia}/ai-automation-agency/ | ai automation agency usa / canada / australia |
+| /locations/uae/dubai/whatsapp-automation/ | whatsapp automation dubai, whatsapp business api provider dubai |
 | /about/ar-media-armedia/ | armedia, ar media, ar medias, armedias, armedia delhi, ar media company |
 | /about/aryan-yadav/ | who is aryan yadav, aryan yadav founder, ar medias founder |
 | /about/aryan-yadav/projects/ | aryan yadav github, aryan yadav projects, aryan yadav portfolio |

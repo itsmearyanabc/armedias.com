@@ -1,5 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import QuickLead from '../../../components/QuickLead.astro';
+import { intlForMarket } from '../../../data/intl';
 import MarketMap from '../../../components/MarketMap.astro';
 import WorkingStyle from '../../../components/WorkingStyle.astro';
 import ProjectCta from '../../../components/ProjectCta.astro';
@@ -108,6 +110,8 @@ const schema = [
       </div>
     </div>
   </section>
+
+  <QuickLead service="Not sure yet" country={m.country} contact={c.market === 'uae' ? 'phone' : 'email'} />
 
   <!-- WHO WE HELP -->
   <section class:list={['border-y border-navy/8 py-10', glow ? 'bg-white/70 backdrop-blur-sm' : 'bg-mist/60']}>
@@ -263,6 +267,7 @@ const schema = [
       <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate">We also work with businesses in</p>
       <ul class="mt-4 flex flex-wrap gap-2">
         {others.map((o) => <li><a href={`/locations/${m.slug}/${o.slug}/`} class="inline-block rounded-full border border-navy/10 px-4 py-2 text-sm font-medium hover:border-olive hover:text-olive">{o.name}</a></li>)}
+        {intlForMarket(m.slug).map((p) => <li><a href={p.path} class="inline-block rounded-full border border-navy/10 px-4 py-2 text-sm font-medium hover:border-olive hover:text-olive">{p.name}</a></li>)}
         <li><a href={`/locations/${m.slug}/`} class="inline-block rounded-full border border-navy/10 px-4 py-2 text-sm font-medium hover:border-olive hover:text-olive">All of {m.country}</a></li>
       </ul>
     </div>
