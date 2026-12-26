@@ -67,6 +67,15 @@ A longer plain-text version with every service, industry and market: https://arm
   - [Core Web Vitals explained: fixing LCP, INP and CLS](https://armedias.com/blog/why-website-speed-matters-core-web-vitals/)
 - [Contact](https://armedias.com/contact/)
 
+## For clients outside India
+- [Outsource software development to India](https://armedias.com/outsource-software-development-to-india/): rates, code ownership, time zones and how to check a vendor
+- [White label web development for agencies](https://armedias.com/white-label-web-development/)
+- [MVP development for startups](https://armedias.com/mvp-development-for-startups/)
+- [AI automation for US businesses](https://armedias.com/locations/usa/ai-automation-agency/)
+- [AI automation for Canadian businesses](https://armedias.com/locations/canada/ai-automation-agency/)
+- [AI automation for Australian businesses](https://armedias.com/locations/australia/ai-automation-agency/)
+- [WhatsApp automation in Dubai](https://armedias.com/locations/uae/dubai/whatsapp-automation/)
+
 ## Markets
 - India, UAE, USA, Canada, Australia, Japan, China, Russia: https://armedias.com/locations/india/ (and /uae/, /usa/, /canada/, /australia/, /japan/, /china/, /russia/)
 - Delhi NCR (office in Kirti Nagar, in-person meetings): https://armedias.com/locations/delhi/

@@ -13,7 +13,7 @@ import { markets, site } from '../data/site';
 import { serviceBySlug } from '../data/services';
 import { projects } from '../data/projects';
 import { remoteWorkingStyle } from '../data/working-style';
-import { intlPage, intlPages } from '../data/intl';
+import { intlPage, intlPages, intlUpdated } from '../data/intl';
 
 interface Props { path: string }
 const p = intlPage(Astro.props.path);
@@ -26,6 +26,10 @@ const others = intlPages.filter((x) => x.path !== p.path && !nextHrefs.has(x.pat
 const accentAt = p.h1.lastIndexOf(p.accent);
 const crumbs = [{ name: 'Home', href: '/' }, ...(m ? [{ name: m.country, href: `/locations/${m.slug}/` }] : [])];
 const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#webpage`, url, name: p.metaTitle, description: p.metaDescription, inLanguage: 'en',
+    dateModified: intlUpdated.iso, publisher: { '@id': `${site.url}/#organization` }, mainEntity: { '@id': `${url}#service` },
+  },
   {
     '@context': 'https://schema.org', '@type': 'Service', '@id': `${url}#service`, name: p.h1, serviceType: s.name, description: p.metaDescription, url,
     provider: { '@id': `${site.url}/#organization` },
@@ -129,8 +133,9 @@ const schema = [
           </article>
         ))}
 
+        <p class="border-t border-navy/10 pt-6 text-sm text-slate">Published by AR Medias, New Delhi, founded by <a href="/about/aryan-yadav/" class="underline hover:text-navy">Aryan Yadav</a>. Last updated <time datetime={intlUpdated.iso}>{intlUpdated.label}</time>.</p>
         {p.sources.length > 0 && (
-          <p class="border-t border-navy/10 pt-6 text-sm text-slate">Sources: {p.sources.map((src, i) => <>{i > 0 && '; '}<a href={src.url} rel="nofollow noopener" target="_blank" class="underline hover:text-navy">{src.publisher}, “{src.title}”</a> ({src.date})</>)}. General information, not legal advice.</p>
+          <p class="!mt-4 text-sm text-slate">Sources: {p.sources.map((src, i) => <>{i > 0 && '; '}<a href={src.url} rel="nofollow noopener" target="_blank" class="underline hover:text-navy">{src.publisher}, “{src.title}”</a> ({src.date})</>)}. General information, not legal advice.</p>
         )}
       </div>
     </div>

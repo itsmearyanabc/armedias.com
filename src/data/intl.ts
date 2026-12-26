@@ -572,5 +572,8 @@ export const intlPages: IntlPage[] = [
   },
 ];
 
+/** Shown on the pages and in their structured data; change it when the content is reviewed */
+export const intlUpdated = { iso: '2026-12-26', label: '26 December 2026' };
+
 export const intlPage = (path: string) => intlPages.find((p) => p.path === path)!;
 export const intlForMarket = (market: string) => intlPages.filter((p) => p.market === market);

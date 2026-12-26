@@ -6,6 +6,7 @@ import { industries } from '../data/industries';
 import { delhiServices, delhiAreas } from '../data/delhi';
 import { ncrPages, ncrPath } from '../data/ncr';
 import { intlPages } from '../data/intl';
+import { dubaiServices } from '../data/dubai';
 import { delhiWorkingStyle } from '../data/working-style';
 import { indiaCities } from '../data/cities';
 import { worldCities } from '../data/world-cities';
@@ -89,6 +90,13 @@ export async function GET() {
       p.answer,
       ...p.sections.map((x) => `${x.h}\n${x.p.join('\n')}${x.list ? `\n${list(x.list)}` : ''}`),
       faqs(p.faqs),
+    ].join('\n\n')),
+    ...dubaiServices.filter((d) => d.slug === 'whatsapp-automation').map((d) => [
+      `### ${d.h1}`,
+      `URL: ${url(`/locations/uae/dubai/${d.slug}/`)}`,
+      d.answer,
+      ...d.sections.map((x) => `${x.h}\n${x.p.join('\n')}${x.list ? `\n${list(x.list)}` : ''}`),
+      faqs(d.faqs),
     ].join('\n\n')),
     ...ncrPages.map((p) => [
       `### ${p.h1}`,

@@ -1,6 +1,5 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import QuickLead from '../../../components/QuickLead.astro';
 import { intlForMarket } from '../../../data/intl';
 import MarketMap from '../../../components/MarketMap.astro';
 import WorkingStyle from '../../../components/WorkingStyle.astro';
@@ -111,8 +110,6 @@ const schema = [
     </div>
   </section>
 
-  <QuickLead service="Not sure yet" country={m.country} contact={c.market === 'uae' ? 'phone' : 'email'} />
-
   <!-- WHO WE HELP -->
   <section class:list={['border-y border-navy/8 py-10', glow ? 'bg-white/70 backdrop-blur-sm' : 'bg-mist/60']}>
     <div class="container-x flex flex-wrap items-center gap-3">
@@ -173,7 +170,7 @@ const schema = [
           <h2 class="mt-4 text-4xl font-bold sm:text-5xl">Pick what you need to build in Dubai.</h2>
         </div>
         <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
-          {dubaiServices.map((ds) => (
+          {dubaiServices.filter((ds) => ds.slug !== 'whatsapp-automation').map((ds) => (
             <li>
               <a href={`/locations/uae/dubai/${ds.slug}/`} class="lift group flex h-full flex-col rounded-3xl bg-white p-6 ring-1 ring-navy/8 shadow-lg shadow-navy/5 sm:p-7">
                 <span class="text-xl font-bold group-hover:text-olive">{ds.name}</span>

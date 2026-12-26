@@ -972,7 +972,6 @@ export const dubaiServices: DubaiService[] = [
   },
   {
     slug: 'whatsapp-automation',
-    industries: ['real-estate', 'retail-ecommerce', 'healthcare'],
     service: 'ai-automation',
     name: 'WhatsApp automation & Business API',
     metaTitle: 'WhatsApp Automation & Business API in Dubai | AR Medias',
