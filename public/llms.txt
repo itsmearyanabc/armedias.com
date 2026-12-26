@@ -75,6 +75,15 @@ A longer plain-text version with every service, industry and market: https://arm
 - [AI automation for Canadian businesses](https://armedias.com/locations/canada/ai-automation-agency/)
 - [AI automation for Australian businesses](https://armedias.com/locations/australia/ai-automation-agency/)
 - [WhatsApp automation in Dubai](https://armedias.com/locations/uae/dubai/whatsapp-automation/)
+- [Bespoke software development for the UK](https://armedias.com/locations/uk/)
+- [App development for the UK](https://armedias.com/locations/uk/app-development/)
+- [AI automation agency for the UK](https://armedias.com/locations/uk/ai-automation-agency/)
+- [Software development for Saudi Arabia](https://armedias.com/locations/saudi-arabia/)
+- [ERP and ZATCA integration](https://armedias.com/locations/saudi-arabia/erp-zatca-integration/)
+- [App development for Saudi Arabia](https://armedias.com/locations/saudi-arabia/app-development/)
+- [Custom software for Singapore](https://armedias.com/locations/singapore/)
+- [Website design for Singapore](https://armedias.com/locations/singapore/website-design/)
+- [WhatsApp and AI chatbots for Singapore](https://armedias.com/locations/singapore/whatsapp-ai-chatbot/)
 
 ## Markets
 - India, UAE, USA, Canada, Australia, Japan, China, Russia: https://armedias.com/locations/india/ (and /uae/, /usa/, /canada/, /australia/, /japan/, /china/, /russia/)

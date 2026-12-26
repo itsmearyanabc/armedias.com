@@ -5,6 +5,10 @@
 // Content rules (the same as dubai.ts and ncr.ts): one page per search intent, question headings
 // answered in the first sentence, only real facts, published prices with source and date.
 import type { NcrSource } from './ncr';
+import { newCountryPages } from './intl-new-countries';
+
+/** A country that has its own pages here but is not in `markets` */
+export interface IntlPlace { country: string; schemaName: string; city: string; currency: string; hub: string }
 
 export interface IntlPage {
   path: string;
@@ -12,6 +16,8 @@ export interface IntlPage {
   name: string;
   /** markets.ts slug, for pages about one country */
   market?: string;
+  /** For countries outside `markets` */
+  place?: IntlPlace;
   metaTitle: string;
   metaDescription: string;
   h1: string;
@@ -39,7 +45,7 @@ const opc: NcrSource = { publisher: 'Privacy Commissioner of Canada', title: 'Pr
 const oaic: NcrSource = { publisher: 'OAIC', title: 'Bringing transparency to invisible decisions', url: 'https://www.oaic.gov.au/news/blog/bringing-transparency-to-invisible-decisions', date: '2026' };
 const acma: NcrSource = { publisher: 'ACMA', title: 'Avoid sending spam', url: 'https://www.acma.gov.au/avoid-sending-spam', date: '2026' };
 
-export const intlPages: IntlPage[] = [
+const firstPages: IntlPage[] = [
   {
     path: '/outsource-software-development-to-india/',
     service: 'custom-software-development',
@@ -571,6 +577,8 @@ export const intlPages: IntlPage[] = [
     ],
   },
 ];
+
+export const intlPages: IntlPage[] = [...firstPages, ...newCountryPages];
 
 /** Shown on the pages and in their structured data; change it when the content is reviewed */
 export const intlUpdated = { iso: '2026-12-26', label: '26 December 2026' };

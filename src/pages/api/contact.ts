@@ -8,7 +8,7 @@ import { readAttribution } from '../../server/attribution';
 import { isDuplicate, recordSubmission, verifyTurnstile, waitMs } from '../../server/spam-guard';
 import { isEmail, line, notify, responder, text } from '../../server/forms';
 import { leadAlert, telegram, whatsAppLink } from '../../server/telegram';
-import { budgets, countryChoices, serviceChoices } from '../../data/form-options';
+import { acceptedCountries, budgets, serviceChoices } from '../../data/form-options';
 
 export const prerender = false;
 
@@ -46,7 +46,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (email && !isEmail(email)) return respond(false, 'Please enter a valid email address.', 422);
   if (phone && !/^[+\d\s().-]{5,30}$/.test(phone)) return respond(false, 'Please enter a valid phone number.', 422);
   // Only the choices the form offers (bots posting arbitrary values are turned away)
-  if ((picked !== 'Other' && !serviceChoices.includes(picked)) || !countryChoices.includes(country) || (budget && !budgets.includes(budget))) {
+  if ((picked !== 'Other' && !serviceChoices.includes(picked)) || !acceptedCountries.includes(country) || (budget && !budgets.includes(budget))) {
     return respond(false, 'Please choose from the options in the form.', 422);
   }
 

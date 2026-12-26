@@ -37,7 +37,7 @@ export const staticOgPages: Record<string, OgCard> = {
   ...Object.fromEntries(costGuides.map((g) => [`/pricing/${g.slug}/`, { title: `${g.h1} ${g.h1Accent}`, label: 'Cost guide 2026' }])),
   ...Object.fromEntries(worldCities.map((c) => [`/locations/${c.market}/${c.slug}/`, { title: c.h1, label: c.name }])),
   ...Object.fromEntries(dubaiServices.map((d) => [`/locations/uae/dubai/${d.slug}/`, { title: d.h1, label: 'Dubai' }])),
-  ...Object.fromEntries(intlPages.map((p) => [p.path, { title: p.h1, label: p.market ? 'AI automation' : 'For clients abroad' }])),
+  ...Object.fromEntries(intlPages.map((p) => [p.path, { title: p.h1, label: p.place?.country ?? (p.market ? 'AI automation' : 'For clients abroad') }])),
   ...Object.fromEntries(ncrPages.map((p) => [ncrPath(p), { title: p.h1, label: ncrCityInfo[p.city].name }])),
 };
 

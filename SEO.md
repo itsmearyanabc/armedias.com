@@ -83,6 +83,9 @@ Facts live in `src/data/founder.ts`; update `founderChecked` when you re-check t
 
 | Page | Searches it answers |
 |---|---|
+| /locations/uk/ (+ app-development, ai-automation-agency) | bespoke software development company uk, app development company/cost uk, ai automation agency uk |
+| /locations/saudi-arabia/ (+ erp-zatca-integration, app-development) | software development company saudi arabia, zatca phase 2 integration, app development cost saudi arabia |
+| /locations/singapore/ (+ website-design, whatsapp-ai-chatbot) | custom software development singapore, website design singapore price, whatsapp automation / ai chatbot singapore |
 | /outsource-software-development-to-india/ | outsource software development to india, offshore software development company in india |
 | /white-label-web-development/ | white label web development agency (in india, usa, uk) |
 | /mvp-development-for-startups/ | mvp development for startups, mvp development company |

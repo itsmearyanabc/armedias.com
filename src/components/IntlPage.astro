@@ -18,13 +18,15 @@ import { intlPage, intlPages, intlUpdated } from '../data/intl';
 interface Props { path: string }
 const p = intlPage(Astro.props.path);
 const s = serviceBySlug[p.service];
-const m = markets.find((x) => x.slug === p.market);
+const market = markets.find((x) => x.slug === p.market);
+const m = p.place ?? (market && { ...market, hub: `/locations/${market.slug}/` });
 const url = `${site.url}${p.path}`;
 const cases = p.projects.map((slug) => projects.find((x) => x.slug === slug)).filter((x) => x !== undefined);
 const nextHrefs = new Set(p.next.map((n) => n.href));
-const others = intlPages.filter((x) => x.path !== p.path && !nextHrefs.has(x.path));
+// Country pages link to their own country's pages; the others keep the list they launched with
+const others = intlPages.filter((x) => x.path !== p.path && !nextHrefs.has(x.path) && x.place?.country === p.place?.country);
 const accentAt = p.h1.lastIndexOf(p.accent);
-const crumbs = [{ name: 'Home', href: '/' }, ...(m ? [{ name: m.country, href: `/locations/${m.slug}/` }] : [])];
+const crumbs = [{ name: 'Home', href: '/' }, ...(m && m.hub !== p.path ? [{ name: m.country, href: m.hub }] : [])];
 const schema = [
   {
     '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#webpage`, url, name: p.metaTitle, description: p.metaDescription, inLanguage: 'en',
@@ -119,7 +121,7 @@ const schema = [
               <>
               <h3 class="mt-8 text-xl font-bold">{p.table.title}</h3>
               <div class="mt-4 overflow-x-auto rounded-3xl ring-1 ring-navy/10" tabindex="0" role="region" aria-label={p.table.title}>
-                <table class="w-full min-w-[34rem] text-left text-sm">
+                <table class:list={['w-full text-left text-sm', p.table.head.length > 2 && 'min-w-[34rem]']}>
                   <thead>
                     <tr>{p.table.head.map((h) => (h ? <th scope="col" class="px-5 py-3 font-semibold text-navy">{h}</th> : <td></td>))}</tr>
                   </thead>
